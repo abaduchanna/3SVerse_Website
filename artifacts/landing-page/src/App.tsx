@@ -478,6 +478,7 @@ const MARQUEE_ITEMS = [
   'VIDAPAY DEVICE ORDERING',
   'VIDAPAY REBATE FILING',
   'FREE 7-DAY TRIAL',
+  'BUY ONE FULL BUNDLE · GET ONE FREE',
   'CUSTOM DEALER AUTOMATION',
 ];
 
@@ -616,8 +617,8 @@ function Hero() {
               <div className="mt-14 flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-5 font-mono-tech text-[11px] uppercase tracking-[.18em] text-muted-foreground">
                 <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#c7ef70]" /> Windows 10/11 · download, run, done — no installation or admin password</span>
                 <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand-cyan" /> Credentials and dealership data stay on your PC</span>
-                <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-brand-magenta" /> Full Bundle covers two Windows PCs</span>
-                <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand-cyan" /> Full Bundle: all 3 tools on 2 PCs for $2,499</span>
+                <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-brand-magenta" /> Buy one Full Bundle · get a second bundle license free</span>
+                <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand-cyan" /> All 3 tools on 1 PC separately: $2,997 · Full Bundle: all 3 tools on 2 PCs for $2,499</span>
               </div>
             </Reveal>
           </div>
@@ -1002,42 +1003,46 @@ function Lightbox({ shots, index, onClose, onNav }: {
    thumbs. Click opens the fullscreen lightbox; any click inside closes it.
    Still replaces the heavy ~3 MB theme-switch GIFs (~490 KB total). */
 function ToolGallery({ id, title }: { id: string; title: string }) {
-  // shots[0] is the front card (light on top); shots[1] is the dark card behind it.
   const shots = [
-    { src: `/screenshots/vidapay-${id}-light.png`, alt: `${title} - light theme` },
     { src: `/screenshots/vidapay-${id}-dark.png`, alt: `${title} - dark theme` },
+    { src: `/screenshots/vidapay-${id}-light.png`, alt: `${title} - light theme` },
   ];
   const [zoom, setZoom] = useState<number | null>(null);
   return (
     <figure>
-      {/* light and dark side by side: both visible at once, no tabs or toggles */}
-      <div className="grid gap-4 md:grid-cols-2">
-        {shots.map((shot, i) => (
-          <button
-            key={shot.src}
-            type="button"
-            aria-label={`Zoom: ${shot.alt}`}
-            onClick={() => setZoom(i)}
-            className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-border shadow-[0_28px_90px_rgba(0,0,0,.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7ef] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            <img
-              src={shot.src}
-              alt={shot.alt}
-              width={960}
-              height={515}
-              loading="lazy"
-              className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015]"
-            />
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-              <span className="rounded-md bg-background/85 px-2.5 py-1 font-mono-tech text-[9px] uppercase tracking-[.18em] text-foreground backdrop-blur">
-                {i === 0 ? "Light" : "Dark"} · Click to zoom
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
+      <button
+        type="button"
+        aria-label={`Zoom: ${shots[0].alt}`}
+        onClick={() => setZoom(0)}
+        className="group relative block w-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7ef] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        {/* back card — light theme, fanned behind the dark shot */}
+        <img
+          src={shots[1].src}
+          alt=""
+          aria-hidden="true"
+          width={960}
+          height={515}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full rotate-[2.5deg] scale-[.96] rounded-xl border border-border object-cover opacity-60 shadow-[0_18px_60px_rgba(0,0,0,.3)] transition-transform duration-500 ease-out group-hover:rotate-[4deg] group-hover:scale-[.98]"
+        />
+        {/* front card — dark theme, fills the whole column */}
+        <img
+          src={shots[0].src}
+          alt={shots[0].alt}
+          width={960}
+          height={515}
+          loading="lazy"
+          className="relative w-full rounded-xl border border-border shadow-[0_28px_90px_rgba(0,0,0,.4)] transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+        />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          <span className="rounded-md bg-background/85 px-2.5 py-1 font-mono-tech text-[9px] uppercase tracking-[.18em] text-foreground backdrop-blur">
+            Click to zoom
+          </span>
+        </span>
+      </button>
       <figcaption className="mt-2.5 text-center font-mono-tech text-[9px] uppercase tracking-[.18em] text-muted-foreground">
-        Live app - light / dark · Click either to zoom · Click again to close
+        Live app - dark / light · Click to zoom · Click again to close
       </figcaption>
       <AnimatePresence>
         {zoom !== null && (
@@ -1059,10 +1064,10 @@ const TOOLS = [
     title: 'VidaPay Incentive Extractor',
     blurb: 'Pull incentive and activation details for selected stores into one Excel workbook. Use it when your team spends time opening reports, copying IMEIs, and combining spreadsheets.',
     chips: [
-      { icon: FileSpreadsheet, label: 'Rebate claims by store' },
-      { icon: ClipboardCheck, label: 'IMEI matched automatically' },
-      { icon: TrendingUp, label: 'Spiff totals by store in one column' },
-      { icon: Database, label: 'Export-ready in one click' },
+      { icon: FileSpreadsheet, label: 'Rebate tracking' },
+      { icon: ClipboardCheck, label: 'Claim matching' },
+      { icon: TrendingUp, label: 'Spiff totals' },
+      { icon: Database, label: 'Export ready' },
     ],
     tags: ['Rebates', 'Spiffs', 'Claims', 'One clean sheet'],
     visual: <ToolGallery id="extractor" title="VidaPay Incentive Extractor" />,
@@ -1098,18 +1103,20 @@ const TOOLS = [
 ];
 
 function Tools() {
+  const [active, setActive] = useState(0);
+  const tool = TOOLS[active];
   /* NO direct trial downloads — every EXE downloads only after the short
      lead form (TrialGateModal) is submitted successfully. */
   const [gateFor, setGateFor] = useState<{ product: string; label: string } | null>(null);
   const startTrialDownload = (productId: string) => {
     window.location.href = trialDownloadUrl(productId);
   };
-  const requestTrialDownload = (t: (typeof TOOLS)[number]) => {
+  const requestTrialDownload = () => {
     if (savedTrialLead()) {
-      startTrialDownload(t.id);
+      startTrialDownload(tool.id);
       return;
     }
-    setGateFor({ product: t.id, label: t.title });
+    setGateFor({ product: tool.id, label: tool.title });
   };
   return (
     <section id="tools" className="relative overflow-hidden py-28 lg:py-36">
@@ -1125,20 +1132,41 @@ function Tools() {
               Born inside a real multi-store wireless operation — the owner&apos;s back office, not the sales counter. Commissions, ordering, and rebates run on these tools while your reps keep selling.
             </p>
           </div>
+          <div className="mb-6 flex flex-wrap gap-3" role="tablist" aria-label="VidaPay tools">
+            {TOOLS.map((t, i) => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={active === i}
+                data-testid={`tab-tool-${t.id}`}
+                onClick={() => setActive(i)}
+                className={`rounded-xl px-5 py-2.5 text-[14px] font-medium transition-all duration-300 ${
+                  active === i
+                    ? 'border bg-white text-[#0b0a10] shadow-[0_10px_30px_rgba(255,255,255,.08)]'
+                    : 'border border-input text-foreground hover:border-foreground/50 hover:text-foreground'
+                }`}
+              >
+                {t.tab}
+              </button>
+            ))}
+          </div>
         </Reveal>
         <Reveal delay={0.1}>
           <div data-testid="panel-tool" className="overflow-hidden rounded-3xl border border-border bg-card p-8 sm:p-12 lg:p-14">
-            {TOOLS.map((t, i) => (
-              <div
-                key={t.id}
-                data-testid={`tool-${t.id}`}
-                className={`grid items-center gap-12 lg:grid-cols-2 ${i > 0 ? 'mt-14 border-t border-border pt-14' : ''}`}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={tool.id}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="grid items-center gap-12 lg:grid-cols-2"
               >
                 <div>
-                  <h3 className="text-[clamp(1.7rem,2.6vw,2.5rem)] font-light leading-[1.08] tracking-[-0.02em] text-foreground">{t.title}</h3>
-                  <p className="mt-5 max-w-lg text-[15px] font-light leading-7 text-foreground/75">{t.blurb}</p>
+                  <h3 className="text-[clamp(1.7rem,2.6vw,2.5rem)] font-light leading-[1.08] tracking-[-0.02em] text-foreground">{tool.title}</h3>
+                  <p className="mt-5 max-w-lg text-[15px] font-light leading-7 text-foreground/75">{tool.blurb}</p>
                   <div className="mt-8 grid max-w-md grid-cols-2 gap-x-6 gap-y-4">
-                    {t.chips.map(({ icon: Icon, label }) => (
+                    {tool.chips.map(({ icon: Icon, label }) => (
                       <span key={label} className="flex items-center gap-3 text-[13.5px] font-light text-foreground">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-foreground/[.04] text-brand-cyan"><Icon className="h-4 w-4" /></span>
                         {label}
@@ -1148,8 +1176,8 @@ function Tools() {
                   <div className="mt-8 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => requestTrialDownload(t)}
-                      data-testid={`button-download-${t.id}`}
+                      onClick={requestTrialDownload}
+                      data-testid={`button-download-${tool.id}`}
                       className="inline-flex items-center gap-2.5 rounded-xl border bg-white px-6 py-3 text-[14.5px] font-semibold text-[#0b0a10] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f7f3e8]"
                     >
                       <Download className="h-4 w-4" /> Download free trial — runs without installation
@@ -1164,19 +1192,19 @@ function Tools() {
                   </div>
                   <p className="mt-3 text-[12.5px] font-light leading-5 text-muted-foreground">
                     Windows 10/11 only · no installation · the download always serves the newest build ·
-                    7-day trial built in · one trial per PC · trial stops after 7 days · activate with your license key.
+                    7-day trial built in, activate with your license key.
                   </p>
                 </div>
                 <div>
-                  {t.visual}
+                  {tool.visual}
                   <div className="mt-5 flex flex-wrap gap-2">
-                    {t.tags.map((tag) => (
+                    {tool.tags.map((tag) => (
                       <span key={tag} className="rounded-md border border-border bg-foreground/[.04] px-2.5 py-1 font-mono-tech text-[9px] uppercase tracking-[.16em] text-muted-foreground">{tag}</span>
                     ))}
                   </div>
                 </div>
-              </div>
-            ))}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </Reveal>
         <TrialGateModal
@@ -1402,7 +1430,7 @@ function Compare() {
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             <div className="rounded-3xl border border-border bg-card p-7">
               <p className="flex items-center gap-2.5 font-mono-tech text-[10px] uppercase tracking-[.2em] text-brand-cyan"><Clock className="h-3.5 w-3.5" /> Time — what you actually buy</p>
-              <p className="mt-3 text-[19px] font-light tracking-[-0.01em] text-foreground">Get back 10 hours every week</p>
+              <p className="mt-3 text-[19px] font-light tracking-[-0.01em] text-foreground">Hours back, every single week</p>
               <p className="mt-2.5 text-[13.5px] font-light leading-6 text-foreground/75">
                 You are not buying software; you are buying back the hours your team spends retyping portal data and clicking store by store. Incentive pulls, orders and claims run in minutes — and those hours go back to customers, selling, and your evenings.
               </p>
@@ -1564,7 +1592,7 @@ const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Is this a subscription?',
-    a: `Only if you want it to be. Monthly is the cancel-anytime plan — $${perPcPrice(PRODUCTS.find((p) => p.id === 'extractor')!, 'monthly', 1)}/mo per tool. Annual is the same software billed yearly — ${formatUSD(PRODUCTS.find((p) => p.id === 'extractor')!.prices.annual)}/yr per tool (${formatUSD(PRODUCTS.find((p) => p.id === 'rebate')!.prices.annual)}/yr Rebate Filing · ${formatUSD(PRODUCTS.find((p) => p.id === 'bundle')!.prices.annual)}/yr Full Bundle), which saves ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'extractor')!)}% / ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'rebate')!)}% / ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'bundle')!)}% versus monthly — cancel before renewal. Lifetime is one payment — a perpetual license that runs forever, with 1 year of updates included; after that an optional $199/yr update plan keeps you on the newest build. Pick per tool, mix and match, and switch anytime by replying to your invoice email. The Full Bundle covers 2 PCs on every billing plan — monthly, annual and lifetime alike.`,
+    a: `Only if you want it to be. Monthly is the cancel-anytime plan — $${perPcPrice(PRODUCTS.find((p) => p.id === 'extractor')!, 'monthly', 1)}/mo per tool. Annual is the same software billed yearly — ${formatUSD(PRODUCTS.find((p) => p.id === 'extractor')!.prices.annual)}/yr per tool (${formatUSD(PRODUCTS.find((p) => p.id === 'rebate')!.prices.annual)}/yr Rebate Filing · ${formatUSD(PRODUCTS.find((p) => p.id === 'bundle')!.prices.annual)}/yr Full Bundle), which saves ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'extractor')!)}% / ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'rebate')!)}% / ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'bundle')!)}% versus monthly — cancel before renewal. Lifetime is one payment — a perpetual license that runs forever, with 1 year of updates included; after that an optional $199/yr update plan keeps you on the newest build. Pick per tool, mix and match, and switch anytime by replying to your invoice email.`,
   },
   {
     q: 'What is the difference between the free trial and lifetime?',
@@ -1584,7 +1612,7 @@ const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'How do payment and delivery work?',
-    a: 'Card and PayPal are the primary checkout options. Invoice customers can also use Wise. After payment is confirmed, your license keys and download links are delivered within the stated business-hours window.',
+    a: 'Card and PayPal are the primary checkout options. Invoice customers can also use bank transfer, Wise, or USDT. After payment is confirmed, your license keys and download links are delivered within the stated business-hours window.',
   },
   {
     q: 'What if it does not work out for my dealership?',
@@ -1784,7 +1812,7 @@ const TRUST_CARDS = [
   {
     icon: CreditCard,
     title: 'Pay your way',
-    text: 'Card and PayPal checkout are available, with Wise for invoice customers. No payment method is required for the 7-day trial.',
+    text: 'Card and PayPal checkout are available, with bank transfer, Wise, or USDT for invoice customers. No payment method is required for the 7-day trial.',
   },
 ];
 
