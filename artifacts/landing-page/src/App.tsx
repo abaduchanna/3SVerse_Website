@@ -1064,10 +1064,10 @@ const TOOLS = [
     title: 'VidaPay Incentive Extractor',
     blurb: 'Pull incentive and activation details for selected stores into one Excel workbook. Use it when your team spends time opening reports, copying IMEIs, and combining spreadsheets.',
     chips: [
-      { icon: FileSpreadsheet, label: 'Rebate tracking' },
-      { icon: ClipboardCheck, label: 'Claim matching' },
-      { icon: TrendingUp, label: 'Spiff totals' },
-      { icon: Database, label: 'Export ready' },
+      { icon: FileSpreadsheet, label: 'Rebate claims by store' },
+      { icon: ClipboardCheck, label: 'IMEI matched automatically' },
+      { icon: TrendingUp, label: 'Spiff totals by store in one column' },
+      { icon: Database, label: 'Export-ready in one click' },
     ],
     tags: ['Rebates', 'Spiffs', 'Claims', 'One clean sheet'],
     visual: <ToolGallery id="extractor" title="VidaPay Incentive Extractor" />,
@@ -1192,7 +1192,7 @@ function Tools() {
                   </div>
                   <p className="mt-3 text-[12.5px] font-light leading-5 text-muted-foreground">
                     Windows 10/11 only · no installation · the download always serves the newest build ·
-                    7-day trial built in, activate with your license key.
+                    7-day trial built in · one trial per PC · trial stops after 7 days · activate with your license key.
                   </p>
                 </div>
                 <div>
@@ -1430,7 +1430,7 @@ function Compare() {
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             <div className="rounded-3xl border border-border bg-card p-7">
               <p className="flex items-center gap-2.5 font-mono-tech text-[10px] uppercase tracking-[.2em] text-brand-cyan"><Clock className="h-3.5 w-3.5" /> Time — what you actually buy</p>
-              <p className="mt-3 text-[19px] font-light tracking-[-0.01em] text-foreground">Hours back, every single week</p>
+              <p className="mt-3 text-[19px] font-light tracking-[-0.01em] text-foreground">Get back 10 hours every week</p>
               <p className="mt-2.5 text-[13.5px] font-light leading-6 text-foreground/75">
                 You are not buying software; you are buying back the hours your team spends retyping portal data and clicking store by store. Incentive pulls, orders and claims run in minutes — and those hours go back to customers, selling, and your evenings.
               </p>
