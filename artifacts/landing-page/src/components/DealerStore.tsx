@@ -182,8 +182,7 @@ export default function DealerStore() {
   const setPcs = (productId: string, pcs: number) => {
     const sel = selections[productId];
     const model = sel?.model ?? 'lifetime';
-    /* The Full Bundle is buy one complete bundle, get one complete bundle
-       license free. It covers two PCs, with all three tools on each PC. */
+    /* The Full Bundle covers two PCs, with all three tools on each PC. */
     if (productId === 'bundle') {
       setSelection(productId, { pcs: 1 });
       return;
@@ -410,7 +409,7 @@ export default function DealerStore() {
           if (!product) return [`item_${i + 1}`, 'unknown item'];
           const discounted = discountPercent(product, l.model, l.pcs) > 0;
           const bundleSuffix = l.productId === 'bundle'
-            ? ' — buy 1 complete bundle, get 1 free (all 3 tools on 2 PCs)'
+            ? ' — all 3 tools on 2 PCs'
             : '';
           return [
             `item_${i + 1}`,
@@ -806,7 +805,7 @@ export default function DealerStore() {
                       data-testid="pcs-value-bundle"
                       className="text-[14px] font-medium text-foreground"
                     >
-                      Buy 1 complete bundle, get 1 free — all 3 tools on 2 PCs
+                      All 3 tools on 2 PCs
                     </span>
                   </div>
                   ) : (
@@ -853,8 +852,7 @@ export default function DealerStore() {
                   <div className="border-t border-border pt-4">
                     <div className="min-w-0">
                       {pct > 0 ? (
-                        /* audit v6 #3: the bundle's value is the FREE SECOND
-                           LICENSE, not a small −17% next to the tools' −23/−33/−41% —
+                        /* audit v6 #3: the bundle's value is the 2-PC coverage, not a small −17% next to the tools' −23/−33/−41% —
                            lead with the 2-PC story on the bundle card */
                         product.id === 'bundle' ? (
                           <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-md bg-[#6ee7ef]/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.12em] text-brand-cyan">

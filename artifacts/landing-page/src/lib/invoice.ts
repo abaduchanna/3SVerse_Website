@@ -99,7 +99,7 @@ export function catalogInvoiceItem(
   const seatsLabel = pcLabel(pcs);
   const off = discountPercent(product, model, pcs);
   const bundleNote = productId === 'bundle'
-    ? ' — buy 1 complete bundle, get 1 free (all 3 tools on 2 PCs)'
+    ? ' — all 3 tools on 2 PCs'
     : '';
   const detail =
     off > 0

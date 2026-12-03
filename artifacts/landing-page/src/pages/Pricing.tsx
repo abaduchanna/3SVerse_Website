@@ -67,7 +67,7 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
           {formatUSD(lifetime)}
         </span>
         <span className="pb-0.5 text-[12px] font-light text-muted-foreground">
-          {isBundle ? 'one-time · buy 1 complete bundle, get 1 free · covers 2 PCs' : 'one-time · one PC · unlimited stores'}
+          {isBundle ? 'one-time · covers 2 PCs' : 'one-time · one PC · unlimited stores'}
         </span>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-light text-muted-foreground">
@@ -185,7 +185,7 @@ export default function Pricing() {
         </p>
         <p className="rounded-2xl border border-brand-cyan/25 bg-brand-cyan/[.06] px-5 py-4 text-foreground">
           <strong className="font-medium">Bundle math:</strong>{' '}
-          Buying all 3 tools separately for 1 PC costs $2,997. The Full Bundle gives you all 3 tools on 2 PCs for $2,499 — six tool activations total.
+          The Full Bundle gives you all 3 tools on 2 PCs for $2,499 — six tool activations total.
         </p>
       </div>
 

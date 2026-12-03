@@ -202,7 +202,7 @@ export default function DownloadPage() {
             <div className="rounded-2xl border border-border bg-card p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="text-[15.5px] font-medium text-foreground">Full Bundle — buy one complete bundle and get a second bundle license free</div>
+                  <div className="text-[15.5px] font-medium text-foreground">Full Bundle — all three tools on two Windows PCs</div>
                   <div className="mt-1 font-mono-tech text-[10px] uppercase tracking-[.16em] text-muted-foreground">
                     All three tools on two Windows PCs
                   </div>

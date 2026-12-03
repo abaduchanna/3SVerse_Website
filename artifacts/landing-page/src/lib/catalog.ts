@@ -303,15 +303,14 @@ export const PAID_DOWNLOAD = {
 export const TURNSTILE_SITE_KEY = '';
 
 /**
- * Full Bundle value deal — buy one complete bundle and receive a second
- * complete bundle license free. Each bundle license runs all three tools on
- * one Windows PC, so one purchase covers two PCs. The storefront hides the
+ * Full Bundle — each bundle license runs all three tools on one Windows PC,
+ * so one bundle covers two PCs. The storefront hides the
  * PC picker on the bundle card and states the inclusion clearly.
  */
 export const BUNDLE_EACH = 2;
 
 export function bundleLicenseNote(): string {
-  return 'buy one complete bundle, get a second bundle license free — all 3 tools on 2 PCs';
+  return 'all 3 tools on 2 Windows PCs';
 }
 
 /**
@@ -414,25 +413,21 @@ export const PRODUCTS: Product[] = [
   {
     id: 'bundle',
     name: 'VidaPay Full Bundle',
-    tagline: 'Buy one complete bundle and get a second bundle license free. Use all three tools on two Windows PCs.',
+    tagline: 'Use all three tools on two Windows PCs for one price.',
     features: [
       'Incentive Extractor + Device Ordering + Rebate Filing',
-      'Two complete bundle licenses for the price shown',
+      'Covers two Windows PCs for the price shown',
       'All three tools on each of two Windows PCs',
       'Priority support',
     ],
     /* Owner 2026-10-08: bundle monthly = $300 now, $450 list returns Nov 1.
        Owner 2026-10-13: launch monthly 300 → 299 (audit P0 — the bundle is
        now strictly cheaper than 3 × $119 separate monthly licenses).
-       Lifetime LIST = $2,997 (the 3-tools-separately math used across the
-       site) so the $2,499 launch price keeps its strikethrough anchor
-       (−17% badge, same as the per-tool cards); from Nov 1 the post-launch
-       $2,499 stands alone.
        Owner 2026-10-13 (later): bundle annual 999 → 1,300.
        Owner 2026-10-13 (later still): 1,300 → 1,299 (charm pricing). Annual
        has no launch variant — $1,299/yr holds on both sides of Nov 1.
        Savings % copy ("save up to X%") recomputes itself from this number. */
-    prices: { trial: 0, monthly: 299, annual: 1299, lifetime: 2997 },
+    prices: { trial: 0, monthly: 299, annual: 1299, lifetime: 2499 },
     launchPrices: { trial: 0, monthly: 299, lifetime: 2499 },
     postLaunchPrices: { lifetime: 2499, monthly: 299 },
   },
