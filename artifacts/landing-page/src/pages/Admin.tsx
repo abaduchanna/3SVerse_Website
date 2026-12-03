@@ -602,7 +602,7 @@ export default function Admin() {
                 <h3 className="text-[15px] font-medium text-foreground">Payment instructions</h3>
                 <p className="mt-1 text-[12.5px] text-muted-foreground">
                   Shown to customers after checkout and on the order status page. Bank transfer
-                  (ACH/wire), Wise, PayPal, USDT — whatever you accept.
+                  (ACH/wire), Wise, PayPal — whatever you accept.
                 </p>
                 <textarea
                   rows={5}

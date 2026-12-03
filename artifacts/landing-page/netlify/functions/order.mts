@@ -286,8 +286,8 @@ async function paymentInstructions(): Promise<string> {
     /* settings store unreachable — fall through to default */
   }
   return (
-    "We accept USD payments via bank transfer (ACH/wire), Wise, PayPal, " +
-    "or USDT (TRC20). Payment details are sent to your email right after " +
+    "We accept USD payments via bank transfer (ACH/wire), Wise, or PayPal. " +
+    "Payment details are sent to your email right after " +
     "you place the order. License keys and download links are released as " +
     "soon as your payment is confirmed — usually within a few hours."
   );

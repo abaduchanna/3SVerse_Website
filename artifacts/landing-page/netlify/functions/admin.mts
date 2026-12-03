@@ -416,7 +416,7 @@ export default async (req: Request): Promise<Response> => {
       ok: true,
       paymentInstructions:
         main?.paymentInstructions ??
-        "We accept USD payments via bank transfer (ACH/wire), Wise, PayPal, or USDT (TRC20).",
+        "We accept USD payments via bank transfer (ACH/wire), Wise, PayPal.",
     });
   }
 

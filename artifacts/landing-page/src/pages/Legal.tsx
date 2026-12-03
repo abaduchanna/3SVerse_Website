@@ -68,7 +68,7 @@ function Privacy() {
       </Section>
       <Section title="Third parties involved">
         <p>
-          Form delivery (FormSubmit), payment rails you choose (bank transfer, Wise, PayPal, USDT), GitHub (the
+          Form delivery (FormSubmit), payment rails you choose (bank transfer, Wise, PayPal), GitHub (the
           private license ledger that stores activation records), and our public download mirror. Each processes
           only what is needed to deliver the service you asked for.
         </p>
@@ -98,7 +98,7 @@ function Terms() {
       <Section title="Orders, invoicing and delivery">
         <p>
           Place an order in the store and an invoice opens in your browser instantly (PDF-ready, emailed to you).
-          Pay by card or PayPal at checkout, or use bank transfer, Wise, or USDT as an invoice customer. Once payment is confirmed, license keys plus download links
+          Pay by card or PayPal at checkout, or use bank transfer or Wise as an invoice customer. Once payment is confirmed, license keys plus download links
           arrive by email — within 2 business hours on business days (US Central); orders paid after hours ship
           first thing the next morning. Every plan includes every update while it is active;
           lifetime (perpetual) includes 1 year of updates, then an optional $199/yr update plan — the installed
