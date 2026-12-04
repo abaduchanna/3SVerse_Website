@@ -323,7 +323,7 @@ export function bundleLicenseNote(): string {
  * paid -> Ed25519 key -> private ledger) delivers license keys AUTOMATICALLY
  * right after payment — no manual step.
  *
- * The manual "Add + Place order" flow (bank transfer / Wise / PayPal
+ * The manual "Add + Place order" flow (Wise / PayPal
  * receipt) stays available for every product: it is the fallback for
  * PC-volume quotes and invoice customers.
  *

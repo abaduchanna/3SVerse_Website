@@ -601,8 +601,7 @@ export default function Admin() {
               <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
                 <h3 className="text-[15px] font-medium text-foreground">Payment instructions</h3>
                 <p className="mt-1 text-[12.5px] text-muted-foreground">
-                  Shown to customers after checkout and on the order status page. Bank transfer
-                  (ACH/wire), Wise, PayPal — whatever you accept.
+                  Shown to customers after checkout and on the order status page. Wise, PayPal — whatever you accept.
                 </p>
                 <textarea
                   rows={5}

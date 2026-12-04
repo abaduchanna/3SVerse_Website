@@ -1611,7 +1611,7 @@ const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'How do payment and delivery work?',
-    a: 'Card and PayPal are the primary checkout options. Invoice customers can also use bank transfer or Wise. After payment is confirmed, your license keys and download links are delivered within the stated business-hours window.',
+    a: 'Card and PayPal are the primary checkout options. Invoice customers can also use Wise. After payment is confirmed, your license keys and download links are delivered within the stated business-hours window.',
   },
   {
     q: 'What if it does not work out for my dealership?',
@@ -1811,7 +1811,7 @@ const TRUST_CARDS = [
   {
     icon: CreditCard,
     title: 'Pay your way',
-    text: 'Card and PayPal checkout are available, with bank transfer or Wise for invoice customers. No payment method is required for the 7-day trial.',
+    text: 'Card and PayPal checkout are available, with Wise for invoice customers. No payment method is required for the 7-day trial.',
   },
 ];
 

@@ -62,7 +62,7 @@ const EMAILJS_TEMPLATE_SUBJECT = 'Invoice {{invoice_no}} — 3SVerse (order {{or
 const EMAILJS_TEMPLATE_CONTENT = `Hi {{customer_name}},
 
 Your 3SVerse invoice is ready — total {{total_label}}.
-Pay within the due window shown on the invoice (bank transfer, Wise, PayPal). After payment we deliver your license keys within 2 business hours on business days (US Central) — after-hours orders ship first thing next morning.
+Pay within the due window shown on the invoice (Wise, PayPal). After payment we deliver your license keys within 2 business hours on business days (US Central) — after-hours orders ship first thing next morning.
 
 {{{invoice_html}}}
 
@@ -551,7 +551,7 @@ export default function InvoiceStudio() {
               </div>
               <input
                 className={inputClass}
-                placeholder="Payment method — e.g. Direct bank transfer"
+                placeholder="Payment method — e.g. Wise or PayPal"
                 value={paymentNote}
                 onChange={(e) => setPaymentNote(e.target.value)}
               />

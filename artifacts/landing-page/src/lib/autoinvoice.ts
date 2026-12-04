@@ -55,13 +55,13 @@ export function buildOrderInvoice(input: AutoOrderInput): InvoiceData {
       company: input.company ?? '',
       email: input.email,
     },
-    paymentNote: 'Bank transfer · Wise · PayPal — pay within 7 days',
+    paymentNote: 'Wise · PayPal — pay within 7 days',
     items,
     keys: [],
     notes:
       (input.notes ? `${input.notes}\n\n` : '') +
       recurringNote +
-      `Pay by bank transfer, Wise, PayPal — reply to Connect@3SVerse.com ` +
+      `Pay by Wise or PayPal — reply to Connect@3SVerse.com ` +
       `with your payment receipt and order reference ${input.ref}. ` +
       `License keys + download links are delivered right after payment is confirmed. ` +
       `This invoice auto-cancels if payment is not received within ${INVOICE_DUE_DAYS} days.`,

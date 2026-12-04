@@ -35,7 +35,7 @@
 
  *                       Your 3SVerse invoice is ready — total {{total_label}}.
  *                       Pay within the due window shown on the invoice
- *                       (bank transfer, Wise, PayPal). After payment
+ *                       (Wise, PayPal). After payment
  *                       we deliver your license keys within 2 business hours
  *                       on business days (US Central) — after-hours orders
  *                       ship first thing next morning.

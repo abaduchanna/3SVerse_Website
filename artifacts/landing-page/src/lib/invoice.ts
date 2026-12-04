@@ -437,7 +437,7 @@ export const SAMPLE_INVOICE: InvoiceData = {
     company: 'Bright Star Motors',
     email: 'accounts@brightstarmotors.com',
   },
-  paymentNote: 'Direct bank transfer — verified',
+  paymentNote: 'Wise — verified',
   items: sampleItems,
   keys: [
     { label: 'VidaPay Full Bundle', key: '3SV-BNDL-K4T8-9Q2M-7WZ1' },

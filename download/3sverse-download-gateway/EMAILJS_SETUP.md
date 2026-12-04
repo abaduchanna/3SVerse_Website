@@ -114,7 +114,7 @@ Do Route 1 first, then upgrade the look:
    Hi {{customer_name}},
 
    Your 3S Verse invoice is ready — total {{total_label}}.
-   Pay within the due window shown on the invoice (bank transfer, Wise,
+   Pay within the due window shown on the invoice (Wise,
    PayPal). After payment we deliver your license keys within a
    few hours.
 

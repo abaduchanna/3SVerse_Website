@@ -134,7 +134,7 @@ function buildInvoiceHtml(order) {
     ${itemRows}
   </table>
   <table role="presentation" width="100%" style="margin-top:12px;"><tr>
-    <td style="font-size:12px;color:#6b6880;">Payment: bank transfer · Wise · PayPal</td>
+    <td style="font-size:12px;color:#6b6880;">Payment: Wise · PayPal</td>
     <td style="text-align:right;font-size:15px;font-weight:800;color:#16151d;">Total: ${escHtml(order.totalLabel || "")}</td>
   </tr></table>
   <div style="height:1px;background:#e6e4ee;margin:16px 0 12px;"></div>

@@ -94,7 +94,7 @@ export default function DealerStore() {
     ),
   );
   const [lines, setLines] = useState<Line[]>([]);
-  // Bank transfer click -> order form (cart) renders further down the page;
+  // Invoice-order click -> order form (cart) renders further down the page;
   // auto-scroll it into view so the customer sees the order happen (owner order 2026-10-05).
   const orderFormRef = useRef<HTMLFormElement | null>(null);
   const [form, setForm] = useState({ name: '', email: '', company: '', messenger: '', notes: '' });
@@ -385,7 +385,7 @@ export default function DealerStore() {
       `Items:\n` +
       autoInvoice.items.map((i) => `  - ${i.name} — ${i.detail} × ${i.qty} = ${formatUSD(i.unit * i.qty)}`).join('\n') +
       `\n\nTotal: ${formatUSD(total)} USD\n` +
-      `Pay by: bank transfer, Wise, PayPal — within 7 days.\n` +
+      `Pay by: Wise or PayPal — within 7 days.\n` +
       `Reply to this email (Connect@3SVerse.com) with your payment receipt ` +
       `and order reference ${ref}. License keys + download links are ` +
       `delivered by email right after payment is confirmed.\n\n` +
@@ -513,7 +513,7 @@ export default function DealerStore() {
           {LAUNCH_OFFER.active ? (
             <span className="text-brand-cyan">{LAUNCH_OFFER.label} — {LAUNCH_OFFER.note} </span>
           ) : null}
-          Start with the free 7-day trial. Then pay the way your cash flow likes — tap the billing pills on any card and the price switches instantly: <span className="text-foreground">monthly ${perPcPrice(PRODUCTS.find((p) => p.id === 'extractor')!, 'monthly', 1)} per tool · ${perPcPrice(PRODUCTS.find((p) => p.id === 'bundle')!, 'monthly', 1)} Full Bundle, cancel anytime</span>, <span className="text-foreground">annual from ${ANNUAL_FROM}/yr per tool — save up to {maxAnnualSavingsPct()}%</span>, or <span className="text-foreground">one-time lifetime</span>. Lifetime is founding-customer pricing: pay once, runs forever. USD billing — bank transfer, Wise, PayPal. Keys are delivered after payment confirmation.
+          Start with the free 7-day trial. Then pay the way your cash flow likes — tap the billing pills on any card and the price switches instantly: <span className="text-foreground">monthly ${perPcPrice(PRODUCTS.find((p) => p.id === 'extractor')!, 'monthly', 1)} per tool · ${perPcPrice(PRODUCTS.find((p) => p.id === 'bundle')!, 'monthly', 1)} Full Bundle, cancel anytime</span>, <span className="text-foreground">annual from ${ANNUAL_FROM}/yr per tool — save up to {maxAnnualSavingsPct()}%</span>, or <span className="text-foreground">one-time lifetime</span>. Lifetime is founding-customer pricing: pay once, runs forever. USD billing — Wise or PayPal. Keys are delivered after payment confirmation.
         </p>
       </div>
       <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 rounded-2xl border border-border bg-foreground/[.02] px-5 py-3.5 font-mono-tech text-[10px] uppercase tracking-[.16em] text-muted-foreground">
@@ -620,7 +620,7 @@ export default function DealerStore() {
             </li>
             <li className="flex gap-2.5">
               <span className="font-mono-tech text-brand-cyan">2.</span> You pay within the due
-              window (bank transfer, Wise, PayPal) and share the payment receipt with us.
+              window (Wise or PayPal) and share the payment receipt with us.
             </li>
             <li className="flex gap-2.5">
               <span className="font-mono-tech text-brand-cyan">3.</span> Your license key(s) +
@@ -882,7 +882,7 @@ export default function DealerStore() {
                       </p>
                     </div>
                     {/* two SELF-EXPLANATORY paths (owner-audit: bare "+ Add" read
-                        as a cart button while it is really the manual bank transfer
+                        as a cart button while it is really the manual invoice
                         invoice order — renamed + hover titles + one-line hint so
                         instant vs manual is obvious at a glance) */}
                     {sel.model !== 'trial' ? (
@@ -902,17 +902,17 @@ export default function DealerStore() {
                           <button
                             type="button"
                             onClick={() => addLine(product.id)}
-                            title="Bank transfer, Wise, PayPal — a short order form opens, invoice emailed, key delivered after payment clears"
+                            title="Wise or PayPal — a short order form opens, invoice emailed, key delivered after payment clears"
                             className="flex flex-1 items-center justify-center whitespace-nowrap rounded-xl border bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
                           >
-                            Bank transfer
+                            Invoice order
                           </button>
                         </div>
                         <p
                           data-testid={`buy-hint-${product.id}`}
                           className="pt-1.5 text-[11.5px] leading-4 text-muted-foreground"
                         >
-                          Buy now = instant key (card/PayPal) · Bank transfer = invoice order, key after
+                          Buy now = instant key (card/PayPal) · Invoice order = key after
                           payment clears.
                         </p>
                       </>
