@@ -188,7 +188,7 @@ export const DEMOS = [
     slug: 'rebate-filing',
     title: 'VidaPay Rebate Filing — full walkthrough',
     blurb: 'The complete rebate filing flow, step by step: pull claims, file them, track the money.',
-    dur: '19 min',
+    dur: '19:11',
     durationISO: 'PT19M11S',
     published: '2026-07-28',
   },
