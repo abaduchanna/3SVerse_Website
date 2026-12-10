@@ -1002,9 +1002,10 @@ function Lightbox({ shots, index, onClose, onNav }: {
    thumbs. Click opens the fullscreen lightbox; any click inside closes it.
    Still replaces the heavy ~3 MB theme-switch GIFs (~490 KB total). */
 function ToolGallery({ id, title }: { id: string; title: string }) {
+  // shots[0] is the front card (light on top); shots[1] is the dark card behind it.
   const shots = [
-    { src: `/screenshots/vidapay-${id}-dark.png`, alt: `${title} - dark theme` },
     { src: `/screenshots/vidapay-${id}-light.png`, alt: `${title} - light theme` },
+    { src: `/screenshots/vidapay-${id}-dark.png`, alt: `${title} - dark theme` },
   ];
   const [zoom, setZoom] = useState<number | null>(null);
   return (
@@ -1041,7 +1042,7 @@ function ToolGallery({ id, title }: { id: string; title: string }) {
         </span>
       </button>
       <figcaption className="mt-2.5 text-center font-mono-tech text-[9px] uppercase tracking-[.18em] text-muted-foreground">
-        Live app - dark / light · Click to zoom · Click again to close
+        Live app - light / dark · Click to zoom · Click again to close
       </figcaption>
       <AnimatePresence>
         {zoom !== null && (
