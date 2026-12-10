@@ -1098,20 +1098,18 @@ const TOOLS = [
 ];
 
 function Tools() {
-  const [active, setActive] = useState(0);
-  const tool = TOOLS[active];
   /* NO direct trial downloads — every EXE downloads only after the short
      lead form (TrialGateModal) is submitted successfully. */
   const [gateFor, setGateFor] = useState<{ product: string; label: string } | null>(null);
   const startTrialDownload = (productId: string) => {
     window.location.href = trialDownloadUrl(productId);
   };
-  const requestTrialDownload = () => {
+  const requestTrialDownload = (t: (typeof TOOLS)[number]) => {
     if (savedTrialLead()) {
-      startTrialDownload(tool.id);
+      startTrialDownload(t.id);
       return;
     }
-    setGateFor({ product: tool.id, label: tool.title });
+    setGateFor({ product: t.id, label: t.title });
   };
   return (
     <section id="tools" className="relative overflow-hidden py-28 lg:py-36">
@@ -1127,41 +1125,20 @@ function Tools() {
               Born inside a real multi-store wireless operation — the owner&apos;s back office, not the sales counter. Commissions, ordering, and rebates run on these tools while your reps keep selling.
             </p>
           </div>
-          <div className="mb-6 flex flex-wrap gap-3" role="tablist" aria-label="VidaPay tools">
-            {TOOLS.map((t, i) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={active === i}
-                data-testid={`tab-tool-${t.id}`}
-                onClick={() => setActive(i)}
-                className={`rounded-xl px-5 py-2.5 text-[14px] font-medium transition-all duration-300 ${
-                  active === i
-                    ? 'border bg-white text-[#0b0a10] shadow-[0_10px_30px_rgba(255,255,255,.08)]'
-                    : 'border border-input text-foreground hover:border-foreground/50 hover:text-foreground'
-                }`}
-              >
-                {t.tab}
-              </button>
-            ))}
-          </div>
         </Reveal>
         <Reveal delay={0.1}>
           <div data-testid="panel-tool" className="overflow-hidden rounded-3xl border border-border bg-card p-8 sm:p-12 lg:p-14">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={tool.id}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="grid items-center gap-12 lg:grid-cols-2"
+            {TOOLS.map((t, i) => (
+              <div
+                key={t.id}
+                data-testid={`tool-${t.id}`}
+                className={`grid items-center gap-12 lg:grid-cols-2 ${i > 0 ? 'mt-14 border-t border-border pt-14' : ''}`}
               >
                 <div>
-                  <h3 className="text-[clamp(1.7rem,2.6vw,2.5rem)] font-light leading-[1.08] tracking-[-0.02em] text-foreground">{tool.title}</h3>
-                  <p className="mt-5 max-w-lg text-[15px] font-light leading-7 text-foreground/75">{tool.blurb}</p>
+                  <h3 className="text-[clamp(1.7rem,2.6vw,2.5rem)] font-light leading-[1.08] tracking-[-0.02em] text-foreground">{t.title}</h3>
+                  <p className="mt-5 max-w-lg text-[15px] font-light leading-7 text-foreground/75">{t.blurb}</p>
                   <div className="mt-8 grid max-w-md grid-cols-2 gap-x-6 gap-y-4">
-                    {tool.chips.map(({ icon: Icon, label }) => (
+                    {t.chips.map(({ icon: Icon, label }) => (
                       <span key={label} className="flex items-center gap-3 text-[13.5px] font-light text-foreground">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-foreground/[.04] text-brand-cyan"><Icon className="h-4 w-4" /></span>
                         {label}
@@ -1171,8 +1148,8 @@ function Tools() {
                   <div className="mt-8 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
-                      onClick={requestTrialDownload}
-                      data-testid={`button-download-${tool.id}`}
+                      onClick={() => requestTrialDownload(t)}
+                      data-testid={`button-download-${t.id}`}
                       className="inline-flex items-center gap-2.5 rounded-xl border bg-white px-6 py-3 text-[14.5px] font-semibold text-[#0b0a10] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f7f3e8]"
                     >
                       <Download className="h-4 w-4" /> Download free trial — runs without installation
@@ -1191,15 +1168,15 @@ function Tools() {
                   </p>
                 </div>
                 <div>
-                  {tool.visual}
+                  {t.visual}
                   <div className="mt-5 flex flex-wrap gap-2">
-                    {tool.tags.map((tag) => (
+                    {t.tags.map((tag) => (
                       <span key={tag} className="rounded-md border border-border bg-foreground/[.04] px-2.5 py-1 font-mono-tech text-[9px] uppercase tracking-[.16em] text-muted-foreground">{tag}</span>
                     ))}
                   </div>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              </div>
+            ))}
           </div>
         </Reveal>
         <TrialGateModal
