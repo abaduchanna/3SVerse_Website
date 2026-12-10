@@ -1010,39 +1010,34 @@ function ToolGallery({ id, title }: { id: string; title: string }) {
   const [zoom, setZoom] = useState<number | null>(null);
   return (
     <figure>
-      <button
-        type="button"
-        aria-label={`Zoom: ${shots[0].alt}`}
-        onClick={() => setZoom(0)}
-        className="group relative block w-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7ef] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      >
-        {/* back card — light theme, fanned behind the dark shot */}
-        <img
-          src={shots[1].src}
-          alt=""
-          aria-hidden="true"
-          width={960}
-          height={515}
-          loading="lazy"
-          className="absolute inset-0 h-full w-full rotate-[2.5deg] scale-[.96] rounded-xl border border-border object-cover opacity-60 shadow-[0_18px_60px_rgba(0,0,0,.3)] transition-transform duration-500 ease-out group-hover:rotate-[4deg] group-hover:scale-[.98]"
-        />
-        {/* front card — dark theme, fills the whole column */}
-        <img
-          src={shots[0].src}
-          alt={shots[0].alt}
-          width={960}
-          height={515}
-          loading="lazy"
-          className="relative w-full rounded-xl border border-border shadow-[0_28px_90px_rgba(0,0,0,.4)] transition-transform duration-500 ease-out group-hover:scale-[1.015]"
-        />
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-          <span className="rounded-md bg-background/85 px-2.5 py-1 font-mono-tech text-[9px] uppercase tracking-[.18em] text-foreground backdrop-blur">
-            Click to zoom
-          </span>
-        </span>
-      </button>
+      {/* light and dark side by side: both visible at once, no tabs or toggles */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {shots.map((shot, i) => (
+          <button
+            key={shot.src}
+            type="button"
+            aria-label={`Zoom: ${shot.alt}`}
+            onClick={() => setZoom(i)}
+            className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-border shadow-[0_28px_90px_rgba(0,0,0,.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6ee7ef] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <img
+              src={shot.src}
+              alt={shot.alt}
+              width={960}
+              height={515}
+              loading="lazy"
+              className="w-full transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+            />
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <span className="rounded-md bg-background/85 px-2.5 py-1 font-mono-tech text-[9px] uppercase tracking-[.18em] text-foreground backdrop-blur">
+                {i === 0 ? "Light" : "Dark"} · Click to zoom
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
       <figcaption className="mt-2.5 text-center font-mono-tech text-[9px] uppercase tracking-[.18em] text-muted-foreground">
-        Live app - light / dark · Click to zoom · Click again to close
+        Live app - light / dark · Click either to zoom · Click again to close
       </figcaption>
       <AnimatePresence>
         {zoom !== null && (
