@@ -1361,7 +1361,7 @@ function opsShellPage() {
 <title>3S Verse — Ops</title>
 <link rel="icon" href="https://3sverse.com/favicon.ico?v=3">
 <style>
-:root{--bg:#090d1b;--card:#10172f;--bd:#222b50;--teal:#22b8c9;--tx:#e8ecf7;--mut:#9aa4c0;--ok:#5ee39a;--warn:#ffcf70;--bad:#ff9b93;--hov:#1a2246;--chipok:#12301f;--chipwarn:#33270e;--chipbad:#3a1518;--chipmut:#23283b;--chipteal:#0e2f36;--thead:#e8ecf7}
+:root{--bg:#07060b;--card:#100e17;--bd:#262136;--teal:#3fd0e0;--tx:#e8e6f0;--mut:#9a96ad;--ok:#5ee39a;--warn:#ffcf70;--bad:#ff9b93;--hov:#171425;--chipok:#10321f;--chipwarn:#33260e;--chipbad:#3a1414;--chipmut:#221f30;--chipteal:#0e2e33;--thead:#e8e6f0}
 body[data-theme="light"]{--bg:#f4f3f8;--card:#fff;--bd:#e6e4ee;--teal:#0e7c8c;--tx:#16151d;--mut:#6b6880;--ok:#1f7a4d;--warn:#b45309;--bad:#b3261e;--hov:#fafafd;--chipok:#e5f4ec;--chipwarn:#fdf1df;--chipbad:#fbe9e7;--chipmut:#efedf5;--chipteal:#e3f1f3;--thead:#16151d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif}
@@ -1500,6 +1500,9 @@ tbody tr:hover td{background:var(--hov)}
 .gcard{border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.45);border:1px solid var(--bd)}
 .gcard input{width:100%;margin:14px 0 8px;padding:11px 12px}
 @media (max-width:720px){.wrap{padding:0 12px 48px}.bar{margin:0 -12px 14px;padding:10px 12px}.tools input:not([type=checkbox]){min-width:0;width:100%}.card .v{font-size:24px}}
+body[data-theme="dark"]{background:radial-gradient(120% 60% at 50% -10%,#151220 0%,transparent 60%),linear-gradient(180deg,#0a0910,#07060b);background-color:#07060b}
+body[data-theme="dark"] #bgart{opacity:.4}
+body[data-theme="dark"] #bgart::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,11,.5),rgba(7,6,11,.78))}
 @media (prefers-reduced-motion:reduce){button,.card,tbody tr{transition:none}}
 </style></head><body>
 <div id="bgart" aria-hidden="true">
