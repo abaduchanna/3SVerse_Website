@@ -1457,6 +1457,50 @@ body[data-theme="light"] .bg-orb{opacity:.95}
 @keyframes bgfloatO{0%,100%{transform:translateY(-12px)}50%{transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){#bgart>div,#bgart img{animation:none}}
 #gate,.wrap{position:relative;z-index:1}
+/* ---- ops UI refresh (overrides; theme-aware via the vars above) ---- */
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+button{font-size:13px;font-weight:600;line-height:1.4;transition:background .15s,border-color .15s,transform .1s,box-shadow .15s}
+button:hover{filter:none;border-color:var(--teal);background:var(--hov)}
+button:active{transform:translateY(1px)}
+button.pri{background:linear-gradient(90deg,#22b8c9,#7b6cf0 60%,#d14fd0);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(123,108,240,.28)}
+button.pri:hover{filter:brightness(1.08);background:linear-gradient(90deg,#22b8c9,#7b6cf0 60%,#d14fd0)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+button:disabled:hover{border-color:var(--bd);background:var(--card)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+input,select{font-size:13px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(34,184,201,.18);outline:none}
+.wrap{max-width:1760px;padding:0 20px 64px}
+.bar{position:sticky;top:0;z-index:20;margin:0 -20px 18px;padding:12px 20px;gap:14px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#22b8c9,#7b6cf0,#d14fd0);opacity:.85}
+.bar h1{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.sub{font-size:10px;letter-spacing:.2em}
+.cards{grid-auto-columns:minmax(132px,1fr);gap:10px;margin-bottom:20px}
+.card{position:relative;padding:14px 14px;border-radius:12px;overflow:hidden;transition:border-color .15s,transform .15s}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,#22b8c9,#7b6cf0,#d14fd0);opacity:.7}
+.card:hover{border-color:var(--teal);transform:translateY(-1px)}
+.card .k{font-size:10px;font-weight:600}
+.card .v{font-size:26px;letter-spacing:-.02em;margin-top:4px}
+.sec{border-radius:14px;margin-bottom:22px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.18)}
+.sec h2{display:flex;align-items:center;gap:8px;padding:14px 16px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--tx)}
+.sec h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.tools{padding:12px 16px;gap:10px;background:rgba(255,255,255,.015)}
+.tools input:not([type=checkbox]){min-width:240px}
+.selinfo{font-weight:600}
+.sc{max-height:68vh;overflow:auto}
+table{font-size:13px}
+th{position:sticky;top:0;z-index:2;padding:11px 14px;font-weight:700;background:var(--card);box-shadow:0 1px 0 var(--bd)}
+td{padding:11px 14px;border-bottom:1px solid color-mix(in srgb,var(--bd) 60%,transparent)}
+tbody tr{transition:background .12s}
+tbody tr:hover td{background:var(--hov)}
+.chip{padding:3px 10px;font-size:11px;letter-spacing:.02em}
+.mini{padding:5px 11px;font-size:11px;border-radius:8px;background:transparent}
+.mono{font-size:12px}
+#gate{backdrop-filter:blur(6px)}
+.gcard{border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.45);border:1px solid var(--bd)}
+.gcard input{width:100%;margin:14px 0 8px;padding:11px 12px}
+@media (max-width:720px){.wrap{padding:0 12px 48px}.bar{margin:0 -12px 14px;padding:10px 12px}.tools input:not([type=checkbox]){min-width:0;width:100%}.card .v{font-size:24px}}
+@media (prefers-reduced-motion:reduce){button,.card,tbody tr{transition:none}}
 </style></head><body>
 <div id="bgart" aria-hidden="true">
 <div class="bg-ring"><img src="https://3sverse.com/shapes/shape-v1.webp" alt=""></div>
