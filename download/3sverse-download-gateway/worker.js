@@ -1151,6 +1151,208 @@ async function handleOpsMailLic(request, env) {
   return json(200, { ok: true, emailed, to: toEmail, license_id: key });
 }
 
+/* ------------------ ops: license actions (v3 ops) -----------------------
+   POST /ops/licaction  {action, ids:[VP3S-…]}   (x-ops-key)
+     revoke   status -> revoked (+revoked_at); the apps fail closed on the
+              next heartbeat and refuse new activations.
+     restore  undo a revoke.
+     release  free every seat (customer moves PC / the "already active on
+              1 PC" fix) and hand one fresh free self-service move - exactly
+              what License Studio's "Release Seats" does. mid_code (the
+              issue-time pin) is never touched.
+     delete   remove ledger/activations/<key>.json for good AND write a
+              tombstone into ledger/deleted.json so a stale local journal
+              ("Write ALL Missing to Ledger" / Android journal) can never
+              re-create the key. Returns per-key results.
+   Max 100 keys per call. Always same-origin / native-bridge only. */
+const DELETED_PATH = "ledger/deleted.json";
+const TRANSFER_LOG_PATH_W = "ledger/transfer_log.json";
+const COOLDOWN_DAYS_W = 14;
+
+function ghWriteToken(env) {
+  return String(env.LEDGER_WRITE_TOKEN || env.GH_TOKEN || "").trim();
+}
+
+async function ghReadJson(env, path) {
+  const repo = env.LEDGER_REPO || LEDGER_REPO_DEFAULT;
+  const res = await fetch(
+    `https://api.github.com/repos/${repo}/contents/${path}?ref=main`,
+    { headers: ghHeaders(ghWriteToken(env)) },
+  );
+  if (res.status === 404) return { data: null, sha: null };
+  if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+  const meta = await res.json();
+  const data = JSON.parse(
+    new TextDecoder().decode(
+      Uint8Array.from(atob(String(meta.content || "").replace(/\s/g, "")), (c) => c.charCodeAt(0)),
+    ),
+  );
+  return { data, sha: meta.sha };
+}
+
+/* -> HTTP status of the GitHub write (200/201 ok, 409/422 = conflict). */
+async function ghWriteJson(env, path, data, sha, message) {
+  const repo = env.LEDGER_REPO || LEDGER_REPO_DEFAULT;
+  const body = { message: String(message || `update ${path}`).replace(/[\r\n]+/g, " ").slice(0, 200), content: b64Utf8(JSON.stringify(data, null, 2)) };
+  if (sha) body.sha = sha;
+  const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+    method: "PUT",
+    headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(ghWriteToken(env))),
+    body: JSON.stringify(body),
+  });
+  return res.status;
+}
+
+async function ghRemoveFile(env, path, sha, message) {
+  const repo = env.LEDGER_REPO || LEDGER_REPO_DEFAULT;
+  const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+    method: "DELETE",
+    headers: Object.assign({ "Content-Type": "application/json" }, ghHeaders(ghWriteToken(env))),
+    body: JSON.stringify({ message: String(message || `remove ${path}`).slice(0, 200), sha }),
+  });
+  return res.status;
+}
+
+/* best-effort append to the seller transfer log (never throws) */
+async function opsLogTransfer(env, entry) {
+  try {
+    for (let i = 0; i < 3; i++) {
+      const { data, sha } = await ghReadJson(env, TRANSFER_LOG_PATH_W);
+      const log = Array.isArray(data) ? data : [];
+      log.unshift(entry);
+      const st = await ghWriteJson(env, TRANSFER_LOG_PATH_W, log.slice(0, 500), sha, `transfer log ${entry.key || "?"}`);
+      if (st === 200 || st === 201) return;
+      if (st !== 409 && st !== 422) return;
+    }
+  } catch { /* logging must never fail the action */ }
+}
+
+async function opsTombstone(env, ids) {
+  for (let i = 0; i < 4; i++) {
+    const { data, sha } = await ghReadJson(env, DELETED_PATH);
+    const doc = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    const del = doc.deleted && typeof doc.deleted === "object" ? doc.deleted : {};
+    const now = Math.floor(Date.now() / 1000);
+    for (const id of ids) del[id] = now;
+    doc.deleted = del;
+    const st = await ghWriteJson(env, DELETED_PATH, doc, sha, `deleted ${ids.length} license(s)`);
+    if (st === 200 || st === 201) return true;
+    if (st !== 409 && st !== 422) return false;
+  }
+  return false;
+}
+
+async function opsLicenseAction(env, action, id) {
+  const path = `ledger/activations/${id}.json`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data: rec, sha } = await ghReadJson(env, path);
+    if (!rec) {
+      /* gone already: a delete is satisfied, everything else is an error */
+      return action === "delete" ? { ok: true, note: "already gone" } : { ok: false, error: "not found in the ledger" };
+    }
+    const now = Math.floor(Date.now() / 1000);
+    if (action === "delete") {
+      const st = await ghRemoveFile(env, path, sha, `delete license ${id}`);
+      if (st === 200) return { ok: true };
+      if (st === 404) return { ok: true, note: "already gone" };
+      if (st === 409 || st === 422) continue;
+      return { ok: false, error: `GitHub HTTP ${st}` };
+    }
+    const next = Object.assign({}, rec);
+    let logEntry = null;
+    if (action === "revoke") {
+      next.status = "revoked";
+      next.revoked_at = now;
+      logEntry = { at: now, key: id, action: "ops_revoke", app: "Ops Dashboard" };
+    } else if (action === "restore") {
+      next.status = "active";
+      delete next.revoked_at;
+      logEntry = { at: now, key: id, action: "ops_restore", app: "Ops Dashboard" };
+    } else if (action === "release") {
+      const before = rec.seats && typeof rec.seats === "object" ? rec.seats : {};
+      next.seats = {};
+      next.cooldown_until = now + COOLDOWN_DAYS_W * 86400;
+      next.cooldown_moves_left = 1;
+      logEntry = {
+        at: now, key: id, action: "ops_release", app: "Ops Dashboard",
+        seats_before: Object.keys(before).length,
+        pcs: Object.values(before).map((v) => String(v || "").split(" | ")[0]).slice(0, 9),
+      };
+    } else {
+      return { ok: false, error: "unknown action" };
+    }
+    const st = await ghWriteJson(env, path, next, sha, `${action} license ${id}`);
+    if (st === 200 || st === 201) {
+      await opsLogTransfer(env, logEntry);
+      return { ok: true };
+    }
+    if (st === 409 || st === 422) continue;
+    return { ok: false, error: `GitHub HTTP ${st}` };
+  }
+  return { ok: false, error: "record kept changing - retry" };
+}
+
+async function handleOpsLicAction(request, env) {
+  const url = new URL(request.url);
+  const json = (status, obj) =>
+    new Response(JSON.stringify(obj), {
+      status,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": "*",
+      },
+    });
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "x-ops-key,content-type", "Access-Control-Allow-Methods": "POST,OPTIONS" } });
+  }
+  if (request.method !== "POST") return json(405, { ok: false, error: "Method not allowed." });
+  if (!env.OPS_KEY) return json(503, { ok: false, error: "OPS_KEY is not configured on this worker yet." });
+  if (!opsKeyOk(request, url, env)) {
+    if (rateLimited("opsauth", inboxIp(request), 10 * 60 * 1000, 30)) {
+      return json(429, { ok: false, error: "Too many attempts — try again later." });
+    }
+    return json(403, { ok: false, error: "Invalid ops key." });
+  }
+  if (!ghWriteToken(env)) return json(503, { ok: false, error: "No GitHub token on this worker." });
+  let body = {};
+  try { body = await request.json(); } catch { /* empty */ }
+  const action = String(body.action || "").toLowerCase();
+  if (!["revoke", "restore", "release", "delete"].includes(action)) {
+    return json(400, { ok: false, error: "action must be revoke, restore, release or delete." });
+  }
+  const ids = [...new Set((Array.isArray(body.ids) ? body.ids : [])
+    .map((x) => String(x || "").trim().toUpperCase())
+    .filter((x) => /^VP3S-[A-Z0-9-]{4,60}$/.test(x)))];
+  if (!ids.length) return json(400, { ok: false, error: "No valid license ids." });
+  if (ids.length > 100) return json(400, { ok: false, error: "Max 100 licenses per call." });
+  const results = [];
+  try {
+    for (const id of ids) {
+      let r;
+      try { r = await opsLicenseAction(env, action, id); }
+      catch (e) { r = { ok: false, error: String((e && e.message) || e) }; }
+      results.push(Object.assign({ id }, r));
+    }
+    if (action === "delete") {
+      const gone = results.filter((r) => r.ok).map((r) => r.id);
+      if (gone.length) {
+        const tomb = await opsTombstone(env, gone);
+        if (!tomb) {
+          /* records are gone but the tombstone failed: tell the caller so
+             it does not claim the repeat-guard is in place */
+          opsCache.clear();
+          return json(200, { ok: true, action, results, tombstone: false });
+        }
+      }
+    }
+  } catch (e) {
+    return json(502, { ok: false, error: String((e && e.message) || e) });
+  }
+  opsCache.clear(); /* next /ops/data must show the change immediately */
+  return json(200, { ok: true, action, results, tombstone: true });
+}
+
 function opsShellPage() {
   return new Response(
     `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -1195,6 +1397,16 @@ tbody tr:hover td{background:var(--hov)}
 .c-mut{background:var(--chipmut);color:var(--mut)}
 .c-teal{background:var(--chipteal);color:var(--teal)}
 .mini{padding:4px 10px;border-radius:7px;font-size:11px;font-weight:700;white-space:nowrap}
+.mini.wa{color:#25d366;border-color:#25d366}
+.mini.warn{color:var(--warn);border-color:var(--warn)}
+.mini.bad{color:var(--bad);border-color:var(--bad)}
+.mini.ok{color:var(--ok);border-color:var(--ok)}
+button:disabled{opacity:.4;cursor:not-allowed;filter:none}
+input[type=checkbox]{width:16px;height:16px;padding:0;margin:0;accent-color:var(--teal);cursor:pointer;vertical-align:middle}
+th.cb,td.cb{width:34px;text-align:center;padding-left:6px;padding-right:6px}
+tr.selrow td{background:var(--hov)}
+.selinfo{font-size:12px;color:var(--mut);min-width:96px}
+.acts{display:flex;gap:5px;flex-wrap:wrap}
 #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .gcard{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--teal);border-radius:10px;padding:30px 28px;max-width:380px;width:100%;text-align:center}
 .gcard img{height:44px;margin-bottom:10px}
@@ -1271,7 +1483,14 @@ body[data-theme="light"] .bg-orb{opacity:.95}
   </div>
   <div class="sec">
     <h2>Issued licenses — ledger/activations</h2>
-    <div class="tools"><input id="ql" placeholder="Search key, customer…" style="min-width:220px" oninput="renderLic()"></div>
+    <div class="tools">
+      <input id="ql" placeholder="Search key, customer…" style="min-width:220px" oninput="renderLic()">
+      <span class="selinfo" id="selinfo">none selected</span>
+      <button class="mini warn" id="bRelease" onclick="licAction('release')" title="Free all PC seats of the selected keys (fixes 'already active on 1 PC')" disabled>♻ Release seats</button>
+      <button class="mini bad" id="bRevoke" onclick="licAction('revoke')" title="Block the selected keys" disabled>⛔ Revoke</button>
+      <button class="mini ok" id="bRestore" onclick="licAction('restore')" title="Undo a revoke" disabled>↩ Restore</button>
+      <button class="mini bad" id="bDelete" onclick="licAction('delete')" title="Delete the selected keys from the whole database for good" disabled>🗑 Delete selected</button>
+    </div>
     <div class="sc"><table id="tLic"></table></div>
   </div>
 </div></div>
@@ -1296,6 +1515,63 @@ function mailLic(key){
       else{alert('Mail fail: '+((x.j&&x.j.error)||('HTTP '+x.st)));}
     })
     .catch(function(e){alert('Mail fail: '+e.message);});
+}
+var SEL={},VIS=[];
+function seatList(l){var s=l.seats;if(s&&typeof s==='object'&&!Array.isArray(s)){return Object.keys(s).map(function(k){return String(s[k]||k);});}if(l.mid_code)return [String(l.host||l.mid_code)];return [];}
+function updSel(){
+  var n=Object.keys(SEL).length;
+  document.getElementById('selinfo').textContent=n?(n+' selected'):'none selected';
+  ['bRevoke','bRestore','bRelease','bDelete'].forEach(function(b){document.getElementById(b).disabled=!n;});
+  var all=document.getElementById('selall');
+  if(all)all.checked=VIS.length>0&&VIS.every(function(i){return SEL[i];});
+}
+function toggleSel(id,on){if(on)SEL[id]=1;else delete SEL[id];updSel();var r=document.getElementById('r_'+id);if(r)r.className=on?'selrow':'';}
+function toggleAll(on){VIS.forEach(function(id){if(on)SEL[id]=1;else delete SEL[id];});renderLic();}
+function licAction(action,ids){
+  ids=ids||Object.keys(SEL);
+  if(!ids.length)return;
+  var label={revoke:'Revoke',restore:'Restore',release:'Release the PC seats of',delete:'PERMANENTLY DELETE'}[action];
+  var msg=label+' '+ids.length+' license'+(ids.length>1?'s':'')+'?';
+  if(ids.length<=4)msg+='\\n\\n'+ids.join('\\n');
+  if(action==='delete')msg+='\\n\\nThis removes it from the whole database (ledger) and it will NOT come back on any sync. Cannot be undone.';
+  if(action==='revoke')msg+='\\n\\nThe customer app stops working on its next check.';
+  if(action==='release')msg+='\\n\\nFrees every PC seat so the customer can activate again (fixes "already active on 1 PC").';
+  if(!confirm(msg))return;
+  fetch('/ops/licaction',{method:'POST',headers:{'x-ops-key':KEY,'Content-Type':'application/json'},body:JSON.stringify({action:action,ids:ids})})
+    .then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});})
+    .then(function(x){
+      if(!x.j||!x.j.ok){alert('Action failed: '+((x.j&&x.j.error)||('HTTP '+x.st)));return;}
+      var ok=0,bad=[];
+      (x.j.results||[]).forEach(function(r){if(r.ok){ok++;delete SEL[r.id];}else bad.push(r.id+': '+(r.error||'failed'));});
+      var m=ok+' done ('+action+').';
+      if(bad.length)m+='\\n\\nFailed:\\n'+bad.join('\\n');
+      if(action==='delete'&&x.j.tombstone===false)m+='\\n\\nWarning: deleted, but the do-not-recreate marker could not be saved. Delete again once to retry.';
+      alert(m);
+      loadData();
+    })
+    .catch(function(e){alert('Action failed: '+e.message);});
+}
+function phoneGuess(key){
+  var O=(DATA&&DATA.orders)||[];
+  for(var i=0;i<O.length;i++){
+    if(O[i].licenseId===key){var c=O[i].customer||{};var dg=(String(c.messenger||'')+' '+String(c.phone||'')).replace(/\\D/g,'');if(dg.length>=8&&dg.length<=15)return dg;}
+  }
+  return '';
+}
+function waLic(key){
+  var num=prompt('WhatsApp number with country code (e.g. 923001234567).\\nLeave empty to choose the chat inside WhatsApp.',phoneGuess(key));
+  if(num===null)return;
+  num=String(num).replace(/\\D/g,'');
+  var w=window.open('','_blank');
+  fetch('/ops/lic?license_id='+encodeURIComponent(key),{headers:{'x-ops-key':KEY}})
+    .then(function(r){if(!r.ok)return r.json().then(function(j){throw new Error(j.error||('HTTP '+r.status));});return r.text();})
+    .then(function(txt){
+      var lic=txt;try{lic=JSON.stringify(JSON.parse(txt));}catch(e){}
+      var msg='Your 3S Verse license key:\\n'+key+'\\n\\nOpen the app, paste the key and press "Activate with License Key".\\n\\nOr save the block below as '+key+'.lic and use "Select License File...":\\n'+lic;
+      var u='https://wa.me/'+num+'?text='+encodeURIComponent(msg);
+      if(w)w.location.href=u;else window.location.href=u;
+    })
+    .catch(function(e){if(w)w.close();alert('WhatsApp fail: '+e.message);});
 }
 var PNAME = {extractor:'Incentive Extractor',ordering:'Device Ordering',rebate:'Rebate Filing',bundle:'Full Bundle'};
 var MSHORT = {trial:'7-day trial',monthly:'monthly',annual:'annual',lifetime:'lifetime'};
@@ -1323,6 +1599,7 @@ function loadData(){
     document.getElementById('app').style.display='block';
     document.getElementById('gerr').textContent='';
     document.getElementById('upd').textContent='updated '+new Date().toLocaleTimeString();
+    var have={};((DATA&&DATA.licenses)||[]).forEach(function(l){have[l.license_id]=1;});Object.keys(SEL).forEach(function(k){if(!have[k])delete SEL[k];});
     renderCards();renderOrders();renderLic();
   }).catch(function(e){
     if(e&&e.message!=='auth'){document.getElementById('gerr').textContent='Failed to load: '+e.message;}
@@ -1379,31 +1656,47 @@ function renderLic(){
     var hay=[l.license_id,l.customer,(l.products||[]).join(','),l.model].join(' ').toLowerCase();
     return hay.indexOf(q)>=0;
   }).sort(function(a,b){return String(b.issued_at||'').localeCompare(String(a.issued_at||''));});
-  var h='<thead><tr><th>License key</th><th>Customer</th><th>Products</th><th>Model</th><th>Seats</th><th>Issued</th><th>Expiry</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody>';
-  if(!rows.length)h+='<tr><td colspan="10" class="mut">No licenses match.</td></tr>';
+  VIS=rows.map(function(l){return l.license_id;});
+  var h='<thead><tr><th class="cb"><input type="checkbox" id="selall" title="Select all shown" onchange="toggleAll(this.checked)"></th><th>License key</th><th>Customer</th><th>Products</th><th>Model</th><th>Seats</th><th>Issued</th><th>Expiry</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="11" class="mut">No licenses match.</td></tr>';
   rows.forEach(function(l){
     var d=days(l.expires);
+    var id=l.license_id,qid='&quot;'+esc(id)+'&quot;';
+    var revoked=l.status==='revoked';
     var st;
-    if(l.status==='revoked')st='<span class="chip c-bad"'+(l.revoked_at?' title="revoked '+new Date(l.revoked_at*1000).toISOString().slice(0,10)+'"':'')+'>revoked</span>';
+    if(revoked)st='<span class="chip c-bad"'+(l.revoked_at?' title="revoked '+new Date(l.revoked_at*1000).toISOString().slice(0,10)+'"':'')+'>revoked</span>';
     else if(l.expires&&d<0)st='<span class="chip c-bad">expired</span>';
     else if(l.expires&&d<=30)st='<span class="chip c-warn">'+d+'d left</span>';
     else st='<span class="chip c-ok">active</span>';
     var prods=(l.products||[]).map(function(p){return PNAME[p]||p;}).join(', ');
-    var ref=orderForLic(l.license_id);
-    h+='<tr>'
-      +'<td class="mono"><b>'+esc(l.license_id)+'</b></td>'
+    var ref=orderForLic(id);
+    var used=seatList(l),max=parseInt(l.max_seats,10)||1;
+    var seatChip='<span class="chip '+(used.length>=max?'c-warn':'c-mut')+'" title="'+esc(used.length?('In use on: '+used.join(' ; ')):'No PC has activated this key yet')+'">'+used.length+'/'+max+'</span>';
+    h+='<tr id="r_'+esc(id)+'"'+(SEL[id]?' class="selrow"':'')+'>'
+      +'<td class="cb"><input type="checkbox"'+(SEL[id]?' checked':'')+' onchange="toggleSel('+qid+',this.checked)"></td>'
+      +'<td class="mono"><b>'+esc(id)+'</b></td>'
       +'<td class="sm">'+esc(l.customer||'-')+'</td>'
       +'<td class="sm">'+esc(prods)+'</td>'
       +'<td class="sm">'+esc(MSHORT[l.model]||l.model||'')+'</td>'
-      +'<td class="mono">'+esc(l.max_seats||1)+'</td>'
+      +'<td>'+seatChip+'</td>'
       +'<td class="sm">'+esc(l.issued_at||'')+'</td>'
       +'<td class="sm">'+(l.expires?esc(l.expires):'<span class="mut">never</span>')+'</td>'
       +'<td>'+st+'</td>'
       +'<td class="mono sm">'+(ref?'<a href="#" data-ref="'+esc(ref)+'">'+esc(ref)+'</a>':'<span class="mut">—</span>')+'</td>'
-      +'<td style="white-space:nowrap"><button class="mini" onclick="dlLic(&quot;'+esc(l.license_id)+'&quot;)" title="Download the signed .lic file">⬇ .lic</button> <button class="mini" onclick="mailLic(&quot;'+esc(l.license_id)+'&quot;)" title="Email the key + .lic content to the customer">✉ Mail</button></td>'
+      +'<td><div class="acts">'
+      +'<button class="mini" onclick="dlLic('+qid+')" title="Download the signed .lic file">⬇ .lic</button>'
+      +'<button class="mini" onclick="mailLic('+qid+')" title="Email the key + .lic content to the customer">✉ Mail</button>'
+      +'<button class="mini wa" onclick="waLic('+qid+')" title="Send the key + .lic content on WhatsApp">💬 WhatsApp</button>'
+      +'<button class="mini warn" onclick="licAction(&quot;release&quot;,['+qid+'])" title="Free the PC seat so the key can be activated again">♻ Release</button>'
+      +(revoked
+        ?'<button class="mini ok" onclick="licAction(&quot;restore&quot;,['+qid+'])" title="Un-revoke this key">↩ Restore</button>'
+        :'<button class="mini bad" onclick="licAction(&quot;revoke&quot;,['+qid+'])" title="Block this key">⛔ Revoke</button>')
+      +'<button class="mini bad" onclick="licAction(&quot;delete&quot;,['+qid+'])" title="Delete from the whole database">🗑 Delete</button>'
+      +'</div></td>'
       +'</tr>';
   });
   document.getElementById('tLic').innerHTML=h+'</tbody>';
+  updSel();
 }
 function csvCell(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"';}
 function exportCsv(kind){
@@ -1551,6 +1844,9 @@ export default {
     }
     if (url.pathname === "/ops/maillic") {
       return handleOpsMailLic(request, env);
+    }
+    if (url.pathname === "/ops/licaction") {
+      return handleOpsLicAction(request, env);
     }
 
     if (url.pathname !== "/download") {
