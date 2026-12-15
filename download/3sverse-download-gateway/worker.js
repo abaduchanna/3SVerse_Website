@@ -1361,11 +1361,11 @@ function opsShellPage() {
 <title>3S Verse — Ops</title>
 <link rel="icon" href="https://3sverse.com/favicon.ico?v=3">
 <style>
-:root{--bg:#0b1020;--card:#141b38;--bd:#2b3561;--teal:#22b8c9;--tx:#e8ecf7;--mut:#9aa4c0;--ok:#5ee39a;--warn:#ffcf70;--bad:#ff9b93;--hov:#1a2246;--chipok:#12301f;--chipwarn:#33270e;--chipbad:#3a1518;--chipmut:#23283b;--chipteal:#0e2f36;--thead:#e8ecf7}
+:root{--bg:#090d1b;--card:#10172f;--bd:#222b50;--teal:#22b8c9;--tx:#e8ecf7;--mut:#9aa4c0;--ok:#5ee39a;--warn:#ffcf70;--bad:#ff9b93;--hov:#1a2246;--chipok:#12301f;--chipwarn:#33270e;--chipbad:#3a1518;--chipmut:#23283b;--chipteal:#0e2f36;--thead:#e8ecf7}
 body[data-theme="light"]{--bg:#f4f3f8;--card:#fff;--bd:#e6e4ee;--teal:#0e7c8c;--tx:#16151d;--mut:#6b6880;--ok:#1f7a4d;--warn:#b45309;--bad:#b3261e;--hov:#fafafd;--chipok:#e5f4ec;--chipwarn:#fdf1df;--chipbad:#fbe9e7;--chipmut:#efedf5;--chipteal:#e3f1f3;--thead:#16151d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+.wrap{max-width:1680px;margin:0 auto;padding:18px 14px 60px}
 .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .bar img{height:34px;display:block}
 .bar h1{font-size:18px;margin:0}
@@ -1375,17 +1375,18 @@ button{background:var(--card);border:1px solid var(--bd);color:var(--tx);border-
 button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
 button:hover{filter:brightness(.96)}
 input,select{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:13px/1.4 inherit;color:var(--tx)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:16px}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);gap:10px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px}
 .card .k{color:var(--mut);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
-.card .v{font-size:22px;font-weight:700;margin-top:2px}
+.card .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sec{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-bottom:18px;overflow:hidden}
 .sec h2{font-size:13px;margin:0;padding:12px 14px;border-bottom:1px solid var(--bd);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .tools{display:flex;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--bd);align-items:center}
 .sc{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:920px}
-th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-align:left;padding:9px 10px;border-bottom:2px solid var(--thead);white-space:nowrap}
-td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:1000px}
+#tLic{min-width:1320px}
+th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd);background:rgba(255,255,255,.025);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--bd);vertical-align:middle}
 tbody tr:hover td{background:var(--hov)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
 .mut{color:var(--mut)}
@@ -1406,7 +1407,25 @@ input[type=checkbox]{width:16px;height:16px;padding:0;margin:0;accent-color:var(
 th.cb,td.cb{width:34px;text-align:center;padding-left:6px;padding-right:6px}
 tr.selrow td{background:var(--hov)}
 .selinfo{font-size:12px;color:var(--mut);min-width:96px}
-.acts{display:flex;gap:5px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+.nw{white-space:nowrap}
+th:first-child,td:first-child{padding-left:16px}
+th:last-child,td:last-child{padding-right:18px}
+th.cb,td.cb{padding-left:14px;padding-right:2px}
+td.keycell{white-space:nowrap;letter-spacing:.02em}
+td.cust{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.revrow td:not(:last-child){opacity:.55}
+tr.revrow td:last-child{opacity:1}
+.mini{background:transparent;line-height:1.2;transition:background .12s}
+.mini:hover{background:rgba(255,255,255,.07);filter:none}
+.mini.wa:hover{background:rgba(37,211,102,.14)}
+.mini.warn:hover{background:rgba(255,207,112,.13)}
+.mini.bad:hover{background:rgba(255,155,147,.13)}
+.mini.ok:hover{background:rgba(94,227,154,.13)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.sec h2{letter-spacing:.06em}
+.chip{font-variant-numeric:tabular-nums}
+
 #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .gcard{background:var(--card);border:1px solid var(--bd);border-top:3px solid var(--teal);border-radius:10px;padding:30px 28px;max-width:380px;width:100%;text-align:center}
 .gcard img{height:44px;margin-bottom:10px}
@@ -1609,7 +1628,7 @@ function renderCards(){
   var O=(DATA&&DATA.orders)||[],L=(DATA&&DATA.licenses)||[];
   var pend=0,ful=0,revenue=0,act=0,exp=0,expn=0,rvk=0;
   O.forEach(function(o){if(o.status==='fulfilled')ful++;else if(o.status==='pending')pend++;revenue+=money(o.totalLabel);});
-  L.forEach(function(l){if(l.status==='revoked'){rvk++;return;}var d=days(l.expires);if(l.expires&&d<0)exp++;else if(l.expires&&d<=30)expn++;else act++;});
+  L.forEach(function(l){if(l.status==='revoked'){rvk++;return;}var d=days(l.expires);if(l.expires&&d<0)exp++;else{act++;if(l.expires&&d<=30)expn++;}});
   var cards=[['Orders',O.length],['Pending',pend],['Fulfilled',ful],['Licenses',L.length],['Active',act],['Expiring ≤30d',expn],['Expired',exp],['Revoked',rvk],['Revenue','$'+revenue.toFixed(2)]];
   document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';}).join('');
 }
@@ -1672,15 +1691,15 @@ function renderLic(){
     var ref=orderForLic(id);
     var used=seatList(l),max=parseInt(l.max_seats,10)||1;
     var seatChip='<span class="chip '+(used.length>=max?'c-warn':'c-mut')+'" title="'+esc(used.length?('In use on: '+used.join(' ; ')):'No PC has activated this key yet')+'">'+used.length+'/'+max+'</span>';
-    h+='<tr id="r_'+esc(id)+'"'+(SEL[id]?' class="selrow"':'')+'>'
+    h+='<tr id="r_'+esc(id)+'" class="'+(SEL[id]?'selrow ':'')+(revoked?'revrow':'')+'">'
       +'<td class="cb"><input type="checkbox"'+(SEL[id]?' checked':'')+' onchange="toggleSel('+qid+',this.checked)"></td>'
-      +'<td class="mono"><b>'+esc(id)+'</b></td>'
-      +'<td class="sm">'+esc(l.customer||'-')+'</td>'
+      +'<td class="mono keycell"><b>'+esc(id)+'</b></td>'
+      +'<td class="sm cust" title="'+esc(l.customer||'')+'">'+esc(l.customer||'-')+'</td>'
       +'<td class="sm">'+esc(prods)+'</td>'
       +'<td class="sm">'+esc(MSHORT[l.model]||l.model||'')+'</td>'
       +'<td>'+seatChip+'</td>'
-      +'<td class="sm">'+esc(l.issued_at||'')+'</td>'
-      +'<td class="sm">'+(l.expires?esc(l.expires):'<span class="mut">never</span>')+'</td>'
+      +'<td class="sm nw">'+esc(l.issued_at||'')+'</td>'
+      +'<td class="sm nw">'+(l.expires?esc(l.expires):'<span class="mut">never</span>')+'</td>'
       +'<td>'+st+'</td>'
       +'<td class="mono sm">'+(ref?'<a href="#" data-ref="'+esc(ref)+'">'+esc(ref)+'</a>':'<span class="mut">—</span>')+'</td>'
       +'<td><div class="acts">'
