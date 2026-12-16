@@ -91,7 +91,14 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
           {discountPercent(product, 'monthly', 1) > 0 ? (
             <> <s className="opacity-70">{formatUSD(listPrice(product, 'monthly', 1))}</s> <span className="text-brand-cyan">(−{discountPercent(product, 'monthly', 1)}%)</span></>
           ) : null}
-          {' · '}{formatUSD(product.prices.annual)}/yr
+          {' · '}{formatUSD(perPcPrice(product, 'annual', 1))}/yr
+          {discountPercent(product, 'annual', 1) > 0 ? (
+            <> <s className="opacity-70">{formatUSD(product.prices.annual)}</s> <span className="text-brand-cyan">(−{discountPercent(product, 'annual', 1)}%)</span></>
+          ) : null}
+          {/* owner 2026-12-16 "bundle sab per 2 pc hi kardo": the 2-PC coverage
+              used to sit only on the lifetime headline — state it on the
+              monthly/annual line too, it applies to every billing plan */}
+          {isBundle ? ' — covers 2 PCs on every plan' : null}
         </span>
       </div>
 
@@ -190,7 +197,8 @@ export default function Pricing() {
         </p>
         <p className="rounded-2xl border border-brand-cyan/25 bg-brand-cyan/[.06] px-5 py-4 text-foreground">
           <strong className="font-medium">Bundle math:</strong>{' '}
-          The Full Bundle gives you all 3 tools on 2 PCs for $2,499 — six tool activations total.
+          The Full Bundle gives you all 3 tools on 2 PCs — six tool activations total — and the 2-PC coverage comes
+          with every billing plan: monthly, annual and lifetime alike.
         </p>
       </div>
 

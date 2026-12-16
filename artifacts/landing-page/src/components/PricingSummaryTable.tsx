@@ -13,13 +13,35 @@
  * Nov 1 change. Countdown-style urgency was removed from the store the same
  * day; the table stays pure pricing information. 3 billing options:
  * Monthly | Annual | Lifetime.
+ *
+ * Owner 2026-12-16 ("bundle sab per 2 pc hi kardo"): the bundle's
+ * "· covers 2 PCs" note used to sit ONLY next to the lifetime price, which
+ * read as if the 2-PC coverage were a lifetime-only perk. The deal is
+ * plan-independent (LS bundle SKUs on monthly, annual AND lifetime all
+ * state "2 licenses of each tool — 6 licenses total"), so the note now
+ * shows on all three columns. Same day: the Annual cell computes through
+ * perPcPrice() like the others, so US-sale-calendar pricing shows here too.
  */
 import { PRODUCTS, formatUSD, activeSale, perPcPrice, type Product } from '@/lib/catalog';
 
 function colPrices(p: Product) {
   /* perPcPrice = launch-aware + US-sale-calendar-aware (catalog.ts is the
-     single source of truth) — the table flips itself at every sale boundary. */
-  return { monthly: perPcPrice(p, 'monthly', 1), lifetime: perPcPrice(p, 'lifetime', 1) };
+     single source of truth) — the table flips itself at every sale boundary.
+     All three paid models go through it so no column drifts off the price
+     the checkout actually charges. */
+  return {
+    monthly: perPcPrice(p, 'monthly', 1),
+    annual: perPcPrice(p, 'annual', 1),
+    lifetime: perPcPrice(p, 'lifetime', 1),
+  };
+}
+
+/** The bundle's 2-PC note — shown on EVERY billing column (owner
+ *  2026-12-16: it must not read as a lifetime-only perk). */
+function TwoPcsNote() {
+  return (
+    <span className="ml-1.5 whitespace-nowrap text-[11.5px] text-muted-foreground">· covers 2 PCs</span>
+  );
 }
 
 export default function PricingSummaryTable() {
@@ -37,16 +59,16 @@ export default function PricingSummaryTable() {
           </thead>
           <tbody>
             {PRODUCTS.map((p) => {
-              const { monthly, lifetime } = colPrices(p);
+              const { monthly, annual, lifetime } = colPrices(p);
               const isBundle = p.id === 'bundle';
               return (
                 <tr key={p.id} className="border-b border-border last:border-b-0" data-testid={`pricing-row-${p.id}`}>
                   <td className="px-5 py-3.5 font-medium text-foreground">{p.name}</td>
-                  <td className="px-5 py-3.5 text-foreground/85">{formatUSD(monthly)}/mo</td>
-                  <td className="px-5 py-3.5 text-foreground/85">{formatUSD(p.prices.annual)}/yr</td>
+                  <td className="px-5 py-3.5 text-foreground/85">{formatUSD(monthly)}/mo{isBundle ? <TwoPcsNote /> : null}</td>
+                  <td className="px-5 py-3.5 text-foreground/85">{formatUSD(annual)}/yr{isBundle ? <TwoPcsNote /> : null}</td>
                   <td className="px-5 py-3.5 text-foreground/85">
                     {formatUSD(lifetime)}
-                    {isBundle ? <span className="ml-1.5 whitespace-nowrap text-[11.5px] text-muted-foreground">· covers 2 PCs</span> : null}
+                    {isBundle ? <TwoPcsNote /> : null}
                   </td>
                 </tr>
               );
