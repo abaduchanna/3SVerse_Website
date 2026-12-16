@@ -14,17 +14,12 @@
  * day; the table stays pure pricing information. 3 billing options:
  * Monthly | Annual | Lifetime.
  */
-import { PRODUCTS, formatUSD, launchLive, type Product } from '@/lib/catalog';
+import { PRODUCTS, formatUSD, activeSale, perPcPrice, type Product } from '@/lib/catalog';
 
 function colPrices(p: Product) {
-  const live = launchLive();
-  const monthly = live
-    ? (p.launchPrices?.monthly ?? p.prices.monthly)
-    : (p.postLaunchPrices?.monthly ?? p.prices.monthly);
-  const lifetime = live
-    ? (p.launchPrices?.lifetime ?? p.prices.lifetime)
-    : (p.postLaunchPrices?.lifetime ?? p.prices.lifetime);
-  return { monthly, lifetime };
+  /* perPcPrice = launch-aware + US-sale-calendar-aware (catalog.ts is the
+     single source of truth) — the table flips itself at every sale boundary. */
+  return { monthly: perPcPrice(p, 'monthly', 1), lifetime: perPcPrice(p, 'lifetime', 1) };
 }
 
 export default function PricingSummaryTable() {
@@ -59,6 +54,11 @@ export default function PricingSummaryTable() {
           </tbody>
         </table>
       </div>
+      {activeSale() ? (
+        <p className="border-t border-border px-5 py-3 text-[11.5px] font-light leading-5 text-brand-cyan">
+          {activeSale()!.label}: {activeSale()!.pct}% off is live now — the prices in this table already include it. The discount is applied automatically at checkout (code {activeSale()!.code}).
+        </p>
+      ) : null}
       <p className="border-t border-border px-5 py-3 text-[11.5px] font-light leading-5 text-muted-foreground">
         One row per product — the whole price picture in one glance. Annual = billed once a year, cancel before
         renewal, every update included while active. Lifetime = one-time payment, permanent use, 1 year of updates

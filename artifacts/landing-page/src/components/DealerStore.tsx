@@ -22,6 +22,7 @@ import {
 import {
   ANNUAL_FROM,
   LAUNCH_OFFER,
+  activeSale,
   MODELS,
   PAID_DOWNLOAD,
   PC_MIN,
@@ -510,9 +511,20 @@ export default function DealerStore() {
           </h3>
         </div>
         <p className="max-w-md text-[14px] font-light leading-6 text-foreground/75">
-          {LAUNCH_OFFER.active ? (
-            <span className="text-brand-cyan">{LAUNCH_OFFER.label} — {LAUNCH_OFFER.note} </span>
-          ) : null}
+          {(() => {
+            const s = activeSale();
+            if (s) {
+              const endsDay = new Date(Date.parse(s.endsAtUTC) - 60_000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+              return (
+                <span className="text-brand-cyan">
+                  {s.label} — {s.pct}% off every plan, ends {endsDay} · applied automatically at checkout.{' '}
+                </span>
+              );
+            }
+            return LAUNCH_OFFER.active ? (
+              <span className="text-brand-cyan">{LAUNCH_OFFER.label} — {LAUNCH_OFFER.note} </span>
+            ) : null;
+          })()}
           Start with the free 7-day trial. Then pay the way your cash flow likes — tap the billing pills on any card and the price switches instantly: <span className="text-foreground">monthly ${perPcPrice(PRODUCTS.find((p) => p.id === 'extractor')!, 'monthly', 1)} per tool · ${perPcPrice(PRODUCTS.find((p) => p.id === 'bundle')!, 'monthly', 1)} Full Bundle, cancel anytime</span>, <span className="text-foreground">annual from ${ANNUAL_FROM}/yr per tool — save up to {maxAnnualSavingsPct()}%</span>, or <span className="text-foreground">one-time lifetime</span>. Lifetime is founding-customer pricing: pay once, runs forever. USD billing — Wise or PayPal. Keys are delivered after payment confirmation.
         </p>
       </div>
@@ -860,7 +872,7 @@ export default function DealerStore() {
                           </p>
                         ) : (
                           <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-md bg-[#6ee7ef]/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.12em] text-brand-cyan">
-                            <BadgePercent className="h-3 w-3" /> {LAUNCH_OFFER.label} −{pct}%
+                            <BadgePercent className="h-3 w-3" /> {activeSale()?.label ?? LAUNCH_OFFER.label} −{pct}%
                           </p>
                         )
                       ) : null}
@@ -1012,7 +1024,7 @@ export default function DealerStore() {
             {savings > 0 ? (
               <div className="flex items-center justify-between px-1 pt-1">
                 <span className="flex items-center gap-1.5 text-[13px] text-brand-cyan">
-                  <BadgePercent className="h-3.5 w-3.5" /> {LAUNCH_OFFER.label} — you save
+                  <BadgePercent className="h-3.5 w-3.5" /> {activeSale()?.label ?? LAUNCH_OFFER.label} — you save
                 </span>
                 <span className="text-[14px] font-medium text-brand-cyan">
                   {formatUSD(savings)}
