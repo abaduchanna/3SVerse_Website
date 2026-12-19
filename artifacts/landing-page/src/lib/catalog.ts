@@ -144,6 +144,66 @@ export const LAUNCH_OFFER = {
 } as const;
 
 /**
+ * US retail sale calendar (owner 2026-12-16: "USA ke jin days per discount
+ * lagte hain wo sab lagai LS aur website per"). The standard US retail-sale
+ * days, each with a matching date-restricted Lemon Squeezy discount code
+ * that is created in the LS dashboard/API — the SAME windows below, so the
+ * site shows "20% off" exactly when the checkout actually takes 20% off.
+ *
+ * How it works:
+ *  - `activeSale()` returns the event whose window contains "now" (UTC instants
+ *    precomputed for America/Chicago — no runtime timezone math).
+ *  - perPcPrice() applies the event's pct to every paid model, so the
+ *    storefront, the pricing page, the cart, the invoice AND the server
+ *    order API all show the sale price with zero manual edits.
+ *  - lsCheckoutUrl() appends ?checkout[discount_code]=<code> to every
+ *    "Buy now" link, so the LS checkout auto-applies the code (customer
+ *    never types anything). For subscriptions the code covers the first
+ *    payment; renewals return to list.
+ *
+ * Percent ladder (owner defaults — edit pct here and it flows everywhere):
+ *   Black Friday / Cyber Monday 25 · Christmas / New Year 20 ·
+ *   Memorial Day / July 4 / Labor Day 15 · Valentine's / Presidents' /
+ *   Easter / Halloween 10.
+ */
+export interface SaleEvent {
+  /** LS discount code (uppercase alphanumeric, created in Lemon Squeezy). */
+  code: string;
+  /** Banner/badge label shown on the site. */
+  label: string;
+  /** Percent off (whole number). */
+  pct: number;
+  /** Window start, UTC ISO (America/Chicago midnight converted). */
+  startsAtUTC: string;
+  /** Window end, UTC ISO — EXCLUSIVE (sale invalid at this instant). */
+  endsAtUTC: string;
+}
+
+export const SALE_CALENDAR: SaleEvent[] = [
+  { code: 'CHRISTMAS20', label: 'Christmas Sale', pct: 20, startsAtUTC: '2026-12-15T06:00:00Z', endsAtUTC: '2026-12-27T06:00:00Z' },
+  { code: 'NEWYEAR20', label: 'New Year Sale', pct: 20, startsAtUTC: '2027-01-01T06:00:00Z', endsAtUTC: '2027-01-08T06:00:00Z' },
+  { code: 'VALENTINE10', label: "Valentine's Day Sale", pct: 10, startsAtUTC: '2027-02-12T06:00:00Z', endsAtUTC: '2027-02-15T06:00:00Z' },
+  { code: 'PRESIDENTS10', label: "Presidents' Day Sale", pct: 10, startsAtUTC: '2027-02-15T06:00:00Z', endsAtUTC: '2027-02-16T06:00:00Z' },
+  { code: 'EASTER10', label: 'Easter Spring Sale', pct: 10, startsAtUTC: '2027-03-25T05:00:00Z', endsAtUTC: '2027-03-30T05:00:00Z' },
+  { code: 'MEMORIAL15', label: 'Memorial Day Sale', pct: 15, startsAtUTC: '2027-05-29T05:00:00Z', endsAtUTC: '2027-06-01T05:00:00Z' },
+  { code: 'JULY415', label: 'Independence Day Sale', pct: 15, startsAtUTC: '2027-07-02T05:00:00Z', endsAtUTC: '2027-07-06T05:00:00Z' },
+  { code: 'LABORDAY15', label: 'Labor Day Sale', pct: 15, startsAtUTC: '2027-09-04T05:00:00Z', endsAtUTC: '2027-09-07T05:00:00Z' },
+  { code: 'HALLOWEEN10', label: 'Halloween Sale', pct: 10, startsAtUTC: '2027-10-29T05:00:00Z', endsAtUTC: '2027-11-01T05:00:00Z' },
+  { code: 'BLACKFRIDAY25', label: 'Black Friday Sale', pct: 25, startsAtUTC: '2027-11-25T06:00:00Z', endsAtUTC: '2027-11-28T06:00:00Z' },
+  { code: 'CYBERMONDAY25', label: 'Cyber Monday Sale', pct: 25, startsAtUTC: '2027-11-28T06:00:00Z', endsAtUTC: '2027-12-01T06:00:00Z' },
+  { code: 'CHRISTMAS27', label: 'Christmas Sale', pct: 20, startsAtUTC: '2027-12-15T06:00:00Z', endsAtUTC: '2027-12-27T06:00:00Z' },
+];
+
+/** The sale running RIGHT NOW (first calendar window containing `now`),
+ *  or null between events. Windows never overlap by design. */
+export function activeSale(now: number = Date.now()): SaleEvent | null {
+  for (const s of SALE_CALENDAR) {
+    if (now >= Date.parse(s.startsAtUTC) && now < Date.parse(s.endsAtUTC)) return s;
+  }
+  return null;
+}
+
+/**
  * WhatsApp float button — paste the number in international format with no
  * +, spaces or dashes (e.g. '923001234567'). Leave '' to hide the button.
  */
@@ -347,9 +407,17 @@ export const LS_CHECKOUT: Record<string, string> = {
   'rebate:lifetime': 'https://3sverse.lemonsqueezy.com/checkout/buy/72a1525e-5da7-41ad-87f2-666d32e8bb1c',
 };
 
-/** LS hosted-checkout URL for a product+model, '' when not automated yet. */
+/** LS hosted-checkout URL for a product+model, '' when not automated yet.
+ *  While a sale is live, the matching LS discount code is pre-applied via
+ *  the documented ?checkout[discount_code]= param — the customer lands on
+ *  the checkout with the sale price already shown, nothing to type. */
 export function lsCheckoutUrl(productId: string, model: string): string {
-  return LS_CHECKOUT[`${productId}:${model}`] ?? '';
+  const base = LS_CHECKOUT[`${productId}:${model}`] ?? '';
+  if (!base) return '';
+  const sale = activeSale();
+  return sale
+    ? `${base}?checkout%5Bdiscount_code%5D=${encodeURIComponent(sale.code)}`
+    : base;
 }
 
 export const PRODUCTS: Product[] = [
@@ -466,7 +534,10 @@ export const MODELS: ModelOption[] = (() => {
   ] as ModelOption[];
 })();
 
-/** Effective per-PC price after launch offer + volume tier (whole USD). */
+/** Effective per-PC price after launch offer + US-sale calendar + volume
+ *  tier. Sale pct applies to every paid model (trial stays free); the result
+ *  keeps exact cents (e.g. 20% off $119 = $95.20) so the displayed price
+ *  always matches the LS checkout charge. */
 export function perPcPrice(product: Product, model: ModelId, pcs: number): number {
   const tier = volumeTier(pcs);
   let eff = activeListPrice(product, model);
@@ -474,7 +545,10 @@ export function perPcPrice(product: Product, model: ModelId, pcs: number): numbe
     const launch = product.launchPrices?.[model];
     if (typeof launch === 'number') eff = launch;
   }
-  return Math.round(eff * tier.multiplier);
+  const base = eff * tier.multiplier;
+  const sale = activeSale();
+  if (sale && base > 0) return Math.round(base * (100 - sale.pct)) / 100;
+  return base;
 }
 
 /** Price with NO promotion applied, for the whole license (per-PC list × PCs).
@@ -523,11 +597,16 @@ export function activeListPrice(product: Product, model: ModelId): number {
   return product.prices[model] ?? 0;
 }
 
+/** Whole amounts render without cents ($119); fractional amounts (sale
+ *  prices like $95.20) render with exactly two decimals — the displayed
+ *  price must match what the checkout charges. */
 export function formatUSD(amount: number): string {
+  const nonWhole = Math.abs(amount % 1) > 0.004;
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: nonWhole ? 2 : 0,
+    maximumFractionDigits: nonWhole ? 2 : 0,
   }).format(amount);
 }
 

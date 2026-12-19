@@ -12,6 +12,7 @@ import PricingSummaryTable from '@/components/PricingSummaryTable';
 import {
   PRODUCTS,
   LAUNCH_OFFER,
+  activeSale,
   perPcPrice,
   listPrice,
   discountPercent,
@@ -31,7 +32,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Do you offer discounts?',
-    a: `Plans: annual saves ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'extractor')!)}% on Incentive Extractor and Device Ordering, ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'rebate')!)}% on Rebate Filing, and ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'bundle')!)}% on the Full Bundle versus monthly. Monthly is $119 per tool · $299 Full Bundle, and lifetime is $999 per tool · $2,499 Full Bundle — founding-customer pricing, 1 year of updates included.`,
+    a: `Plans: annual saves ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'extractor')!)}% on Incentive Extractor and Device Ordering, ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'rebate')!)}% on Rebate Filing, and ${annualSavingsPct(PRODUCTS.find((p) => p.id === 'bundle')!)}% on the Full Bundle versus monthly. Monthly is $119 per tool · $299 Full Bundle, and lifetime is $999 per tool · $2,499 Full Bundle — founding-customer pricing, 1 year of updates included.${activeSale() ? ` Right now the ${activeSale()!.label} is live: ${activeSale()!.pct}% off every plan, applied automatically at checkout.` : ''}`,
   },
   {
     q: 'What happens when VidaPay changes its portal?',
@@ -79,7 +80,7 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
             </span>
           ) : (
             <span className="text-brand-cyan">
-              Launch Offer — <s className="opacity-70">{formatUSD(list)}</s> ({off}% off)
+              {activeSale()?.label ?? 'Launch Offer'} — <s className="opacity-70">{formatUSD(list)}</s> ({off}% off)
             </span>
           )
         ) : (
@@ -90,7 +91,14 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
           {discountPercent(product, 'monthly', 1) > 0 ? (
             <> <s className="opacity-70">{formatUSD(listPrice(product, 'monthly', 1))}</s> <span className="text-brand-cyan">(−{discountPercent(product, 'monthly', 1)}%)</span></>
           ) : null}
-          {' · '}{formatUSD(product.prices.annual)}/yr
+          {' · '}{formatUSD(perPcPrice(product, 'annual', 1))}/yr
+          {discountPercent(product, 'annual', 1) > 0 ? (
+            <> <s className="opacity-70">{formatUSD(product.prices.annual)}</s> <span className="text-brand-cyan">(−{discountPercent(product, 'annual', 1)}%)</span></>
+          ) : null}
+          {/* owner 2026-12-16: the free 2nd PC used to sit only on the
+              lifetime headline — state it on the monthly/annual line too, it
+              applies to every billing plan (LS bundle SKUs all say so) */}
+          {isBundle ? ' — 2nd PC free on every plan' : null}
         </span>
       </div>
 
@@ -180,12 +188,18 @@ export default function Pricing() {
           while active. One PC license can process every store you operate from that computer.
         </p>
         <p>
-          {LAUNCH_OFFER.active ? LAUNCH_OFFER.note : 'Launch pricing has ended — list prices below.'}{' '}
+          {(() => {
+            const s = activeSale();
+            if (s) return `${s.label}: ${s.pct}% off every plan is live now — prices below already include it, and the discount is applied automatically at checkout.`;
+            return LAUNCH_OFFER.active ? LAUNCH_OFFER.note : 'Launch pricing has ended — list prices below.';
+          })()}{' '}
           Running 10 or more PCs? <a className="text-brand-cyan hover:underline" href="mailto:Connect@3SVerse.com">Message us</a> for district pricing.
         </p>
         <p className="rounded-2xl border border-brand-cyan/25 bg-brand-cyan/[.06] px-5 py-4 text-foreground">
           <strong className="font-medium">Bundle math:</strong>{' '}
-          Buying all 3 tools separately for 1 PC costs $2,997. The Full Bundle gives you all 3 tools on 2 PCs for $2,499 — six tool activations total.
+          Buying all 3 tools separately for 1 PC costs $2,997. The Full Bundle gives you all 3 tools on 2 PCs — six
+          tool activations total — and the free 2nd PC comes with every billing plan: monthly, annual and lifetime
+          alike.
         </p>
       </div>
 

@@ -198,13 +198,20 @@ async function sendCustomerInvoice(env, order, htmlOverride = null) {
 
 /* Trial builds live in the PUBLIC 3sverse-downloads repo (GitHub serves
    them directly). The /trial route puts the same Turnstile gate in front
-   of those public links so scrapers/bots cannot hammer them at scale. */
+   of those public links so scrapers/bots cannot hammer them at scale.
+
+   Owner order 2026-12-18: the /trial links were 404 — they still pointed
+   at the old *_TRIAL.exe asset names that no longer exist in the latest
+   release (only release, 2026-09-22, ships the renamed exe files). The
+   binary is identical: the app always starts in 7-day trial mode and
+   only needs a .lic key to activate, so the plain release names ARE the
+   trial builds. Verified: *_TRIAL.exe → HTTP 404, plain names → 200. */
 const TRIAL_DOWNLOADS_BASE =
   "https://github.com/abaduchanna/3sverse-downloads/releases/latest/download/";
 const TRIAL_ASSETS = {
-  extractor: "VidaPay_Incentive_Extractor_TRIAL.exe",
-  ordering: "VidaPay_Device_Ordering_TRIAL.exe",
-  rebate: "VidaPay_Rebate_Filing_TRIAL.exe",
+  extractor: "VidaPay_Incentive_Extractor.exe",
+  ordering: "VidaPay_Device_Ordering.exe",
+  rebate: "VidaPay_Rebate_Filing.exe",
 };
 
 /* --------------------------- Turnstile (bot gate) -----------------------
@@ -667,6 +674,7 @@ function errorPage(status, message) {
    shows which license it received, when it was issued and when it
    expires. No local files, no CSV clicks. Set the OPS_KEY variable. */
 const ACTIVATIONS_DIR_DEFAULT = "ledger/activations";
+const TRIALS_DIR_DEFAULT = "ledger/trials";
 const opsCache = new Map();
 
 async function opsCached(key, loader) {
@@ -675,6 +683,69 @@ async function opsCached(key, loader) {
   const data = await loader();
   opsCache.set(key, { at: Date.now(), data });
   return data;
+}
+
+/* ---- trial download counter (owner order 2026-12-18) -------------------
+   /trial never counted anything (it just redirected to GitHub) and the
+   ops dashboard had no trial data at all — the owner asked for both:
+   "trial website se kitni bar download hua hai". Each COMPLETED
+   (Turnstile-passed) trial click bumps ledger/trial_downloads.json in
+   the ledger repo through the GitHub Contents API. Best-effort: any
+   failure is swallowed so the actual download is never blocked. */
+const TRIAL_STATS_PATH = "ledger/trial_downloads.json";
+
+async function opsLoadTrialStats(env) {
+  const repo = env.LEDGER_REPO || LEDGER_REPO_DEFAULT;
+  return opsCached("ops:" + TRIAL_STATS_PATH, async () => {
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/contents/${TRIAL_STATS_PATH}?ref=main`,
+      { headers: ghHeaders(env.GH_TOKEN) },
+    );
+    if (res.status === 404) return { total: 0, by_product: {}, updated_at: 0 };
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status} (trial_downloads)`);
+    const meta = await res.json();
+    return JSON.parse(
+      new TextDecoder().decode(
+        Uint8Array.from(atob(String(meta.content || "").replace(/\s/g, "")), (c) => c.charCodeAt(0)),
+      ),
+    );
+  });
+}
+
+async function bumpTrialDownloads(env, product) {
+  const repo = env.LEDGER_REPO || LEDGER_REPO_DEFAULT;
+  const getUrl = `https://api.github.com/repos/${repo}/contents/${TRIAL_STATS_PATH}?ref=main`;
+  const res = await fetch(getUrl, { headers: ghHeaders(env.GH_TOKEN) });
+  let rec = { total: 0, by_product: {}, updated_at: 0 };
+  let sha;
+  if (res.ok) {
+    const meta = await res.json();
+    sha = meta.sha;
+    try {
+      rec = JSON.parse(
+        new TextDecoder().decode(
+          Uint8Array.from(atob(String(meta.content || "").replace(/\s/g, "")), (c) => c.charCodeAt(0)),
+        ),
+      );
+    } catch {
+      /* unreadable file -> start a fresh counter */
+    }
+  } else if (res.status !== 404) {
+    throw new Error(`GitHub HTTP ${res.status} (trial_downloads read)`);
+  }
+  rec.total = (parseInt(rec.total, 10) || 0) + 1;
+  rec.by_product = rec.by_product && typeof rec.by_product === "object" ? rec.by_product : {};
+  rec.by_product[product] = (parseInt(rec.by_product[product], 10) || 0) + 1;
+  rec.updated_at = Math.floor(Date.now() / 1000);
+  await fetch(`https://api.github.com/repos/${repo}/contents/${TRIAL_STATS_PATH}`, {
+    method: "PUT",
+    headers: Object.assign(ghHeaders(env.GH_TOKEN), { "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      message: `trial download counter: ${product} (${new Date().toISOString()})`,
+      content: btoa(JSON.stringify(rec, null, 1)),
+      ...(sha ? { sha } : {}),
+    }),
+  });
 }
 
 async function opsLoadDir(env, dir) {
@@ -880,15 +951,19 @@ async function handleOpsData(request, env, url) {
     return json(503, { ok: false, error: "GH_TOKEN missing on this worker." });
   }
   try {
-    const [orders, licenses] = await Promise.all([
+    const [orders, licenses, trials, trialStats] = await Promise.all([
       opsLoadDir(env, env.INBOX_DIR || INBOX_DIR_DEFAULT),
       opsLoadDir(env, env.ACTIVATIONS_DIR || ACTIVATIONS_DIR_DEFAULT),
+      opsLoadDir(env, env.TRIALS_DIR || TRIALS_DIR_DEFAULT),
+      opsLoadTrialStats(env),
     ]);
     return json(200, {
       ok: true,
       generatedAt: new Date().toISOString(),
       orders,
       licenses,
+      trials,
+      trialStats,
     });
   } catch (e) {
     return json(502, { ok: false, error: String((e && e.message) || e) });
@@ -1447,11 +1522,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .bg-ring img{animation:bgspin 120s linear infinite}
 .bg-ring-light{display:none;right:-22vw;top:-16vh;width:min(56vw,720px);opacity:.9;animation:bgfloatR 12s ease-in-out infinite}
 .bg-ring-light img{animation:bgspin 120s linear infinite}
-.bg-orb{left:-9vw;bottom:-24vh;width:min(34vw,440px);opacity:.95;animation:bgfloatO 13s ease-in-out infinite}
+.bg-orb{left:-9vw;bottom:-24vh;width:min(34vw,440px);opacity:.9;animation:bgfloatO 13s ease-in-out infinite}
 .bg-orb img{animation:bgspin 140s linear infinite}
 body[data-theme="light"] .bg-ring{display:none}
 body[data-theme="light"] .bg-ring-light{display:block}
-body[data-theme="light"] .bg-orb{opacity:.95}
+body[data-theme="light"] .bg-orb{opacity:.9}
 @keyframes bgspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes bgfloatR{0%,100%{transform:translateY(-16px)}50%{transform:translateY(16px)}}
 @keyframes bgfloatO{0%,100%{transform:translateY(-12px)}50%{transform:translateY(12px)}}
@@ -1501,8 +1576,12 @@ tbody tr:hover td{background:var(--hov)}
 .gcard input{width:100%;margin:14px 0 8px;padding:11px 12px}
 @media (max-width:720px){.wrap{padding:0 12px 48px}.bar{margin:0 -12px 14px;padding:10px 12px}.tools input:not([type=checkbox]){min-width:0;width:100%}.card .v{font-size:24px}}
 body[data-theme="dark"]{background:radial-gradient(120% 60% at 50% -10%,#151220 0%,transparent 60%),linear-gradient(180deg,#0a0910,#07060b);background-color:#07060b}
-body[data-theme="dark"] #bgart{opacity:.4}
-body[data-theme="dark"] #bgart::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,11,.5),rgba(7,6,11,.78))}
+/* opacity fix (owner order 2026-12-18): spiral+orb ALL .9 (dark ring .9, dark orb .95->.9,
+    light ring .55->.9, light orb .45->.9 - "opacity .9 kardo").
+   NO container-level dim: the old container opacity:.4 + ::after gradient overlay
+   stacked on the element alphas and pulled the effective opacity down to ~.36/.38
+   - the exact dull look the owner rejected. Readability stays on the content
+   layer (opaque cards + blurred sticky bar + #gate blur), not on the art. */
 @media (prefers-reduced-motion:reduce){button,.card,tbody tr{transition:none}}
 </style></head><body>
 <div id="bgart" aria-hidden="true">
@@ -1514,7 +1593,7 @@ body[data-theme="dark"] #bgart::after{content:'';position:absolute;inset:0;backg
 <img src="https://3sverse.com/logo.png" alt="3S Verse">
 <div class="lbl">Dealer Automation Tools</div>
 <h2 style="margin:8px 0 2px">Ops Dashboard</h2>
-<div class="mut sm">Orders · Invoices · Licenses — live ledger</div>
+<div class="mut sm">Orders · Invoices · Licenses · Trials — live ledger</div>
 <input id="key" type="password" placeholder="Ops key" autocomplete="off">
 <div class="err" id="gerr"></div>
 <button class="pri" style="width:100%" onclick="unlock()">Unlock</button>
@@ -1524,7 +1603,7 @@ body[data-theme="dark"] #bgart::after{content:'';position:absolute;inset:0;backg
 <div class="wrap">
   <div class="bar">
     <img src="https://3sverse.com/logo.png" alt="">
-    <div><h1>3S Verse — Ops</h1><div class="sub">Orders · Invoices · Licenses</div></div>
+    <div><h1>3S Verse — Ops</h1><div class="sub">Orders · Invoices · Licenses · Trials</div></div>
     <div class="sp"></div>
     <span class="mut sm" id="upd"></span>
     <button id="thbtn" onclick="toggleTheme()" title="Dark / light">🌙</button>
@@ -1558,6 +1637,20 @@ body[data-theme="dark"] #bgart::after{content:'';position:absolute;inset:0;backg
       <button class="mini bad" id="bDelete" onclick="licAction('delete')" title="Delete the selected keys from the whole database for good" disabled>🗑 Delete selected</button>
     </div>
     <div class="sc"><table id="tLic"></table></div>
+  </div>
+  <div class="sec">
+    <h2>Trial activity — ledger/trials · trial downloads counter</h2>
+    <div class="tools">
+      <input id="qt" placeholder="Search machine, product…" style="min-width:220px" oninput="renderTrials()">
+      <select id="ftst" onchange="renderTrials()">
+        <option value="">All trials</option>
+        <option value="active">Active only</option>
+        <option value="expired">Expired only</option>
+      </select>
+      <button class="mini" onclick="exportTrialsCsv()" title="Download the trials table as CSV">⬇ Trials CSV</button>
+      <span class="sm mut" id="tstats"></span>
+    </div>
+    <div class="sc"><table id="tTrials"></table></div>
   </div>
 </div></div>
 <script>
@@ -1639,7 +1732,7 @@ function waLic(key){
     })
     .catch(function(e){if(w)w.close();alert('WhatsApp fail: '+e.message);});
 }
-var PNAME = {extractor:'Incentive Extractor',ordering:'Device Ordering',rebate:'Rebate Filing',bundle:'Full Bundle'};
+var PNAME = {extractor:'Incentive Extractor',ordering:'Device Ordering',rebate:'Rebate Filing',transferbot:'Transfer Bot',bundle:'Full Bundle'};
 var MSHORT = {trial:'7-day trial',monthly:'monthly',annual:'annual',lifetime:'lifetime'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function money(s){var v=parseFloat(String(s||'').replace(/[^0-9.]/g,''));return isNaN(v)?0:v;}
@@ -1666,7 +1759,7 @@ function loadData(){
     document.getElementById('gerr').textContent='';
     document.getElementById('upd').textContent='updated '+new Date().toLocaleTimeString();
     var have={};((DATA&&DATA.licenses)||[]).forEach(function(l){have[l.license_id]=1;});Object.keys(SEL).forEach(function(k){if(!have[k])delete SEL[k];});
-    renderCards();renderOrders();renderLic();
+    renderCards();renderOrders();renderLic();renderTrials();
   }).catch(function(e){
     if(e&&e.message!=='auth'){document.getElementById('gerr').textContent='Failed to load: '+e.message;}
   });
@@ -1676,7 +1769,13 @@ function renderCards(){
   var pend=0,ful=0,revenue=0,act=0,exp=0,expn=0,rvk=0;
   O.forEach(function(o){if(o.status==='fulfilled')ful++;else if(o.status==='pending')pend++;revenue+=money(o.totalLabel);});
   L.forEach(function(l){if(l.status==='revoked'){rvk++;return;}var d=days(l.expires);if(l.expires&&d<0)exp++;else{act++;if(l.expires&&d<=30)expn++;}});
-  var cards=[['Orders',O.length],['Pending',pend],['Fulfilled',ful],['Licenses',L.length],['Active',act],['Expiring ≤30d',expn],['Expired',exp],['Revoked',rvk],['Revenue','$'+revenue.toFixed(2)]];
+  /* Trial + key-running stats (owner order 2026-12-18: "sari info ops main"). */
+  var TR=(DATA&&DATA.trials)||[],TS=(DATA&&DATA.trialStats)||{total:0,by_product:{}};
+  var tAct=0,tExp=0;
+  TR.forEach(function(t){if(trialActive(t))tAct++;else tExp++;});
+  var keysRun=0;
+  L.forEach(function(l){if(l.status!=='revoked'&&(!l.expires||days(l.expires)>=0)&&seatList(l).length>0)keysRun++;});
+  var cards=[['Orders',O.length],['Pending',pend],['Fulfilled',ful],['Licenses',L.length],['Active',act],['Expiring ≤30d',expn],['Expired',exp],['Revoked',rvk],['Revenue','$'+revenue.toFixed(2)],['Trial downloads',TS.total||0],['Trials active',tAct],['Trials expired',tExp],['Keys running',keysRun]];
   document.getElementById('cards').innerHTML=cards.map(function(c){return '<div class="card"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';}).join('');
 }
 function renderOrders(){
@@ -1764,6 +1863,80 @@ function renderLic(){
   document.getElementById('tLic').innerHTML=h+'</tbody>';
   updSel();
 }
+/* ---- trial activity (owner order 2026-12-18) ---------------------------
+   TRIAL_DAYS = 7 in the apps (license_core.py): a trial is active while
+   now < first_seen + 7*86400. "Converted" = the machine's mid_code
+   matches a license in the activations ledger (trial user bought a key). */
+function trialActive(t){
+  var fs=parseInt(t.first_seen,10)||0;
+  return fs>0&&(fs+7*86400)>(Date.now()/1000);
+}
+function trialConverted(t){
+  var L=(DATA&&DATA.licenses)||[];
+  for(var i=0;i<L.length;i++){if(L[i].mid_code===t.mid)return L[i].license_id;}
+  return '';
+}
+function renderTrials(){
+  var el=document.getElementById('tTrials');
+  if(!el)return;
+  var TR=(DATA&&DATA.trials)||[],TS=(DATA&&DATA.trialStats)||{total:0,by_product:{}};
+  var q=(document.getElementById('qt')||{value:''}).value.toLowerCase();
+  var st=(document.getElementById('ftst')||{value:''}).value;
+  var rows=TR.filter(function(t){
+    var a=trialActive(t);
+    if(st==='active'&&!a)return false;
+    if(st==='expired'&&a)return false;
+    if(!q)return true;
+    var hay=[t.product,t.mid].join(' ').toLowerCase();
+    return hay.indexOf(q)>=0;
+  }).sort(function(a,b){
+    var aa=trialActive(a)?1:0,bb=trialActive(b)?1:0;
+    if(aa!==bb)return bb-aa;
+    return (parseInt(b.first_seen,10)||0)-(parseInt(a.first_seen,10)||0);
+  });
+  var bp=TS.by_product||{};
+  document.getElementById('tstats').textContent='Downloads: '+(TS.total||0)+' total'
+    +(bp.extractor!=null?' (extractor '+(bp.extractor||0)+' · ordering '+(bp.ordering||0)+' · rebate '+(bp.rebate||0)+')':'')
+    + (TR.length?' · '+TR.length+' trial starts ('+TR.filter(function(t){return trialActive(t);}).length+' active)':'');
+  var h='<thead><tr><th>Product</th><th>Machine ID</th><th>Trial start</th><th>Expiry (7d)</th><th>Time left</th><th>Status</th><th>Converted key</th></tr></thead><tbody>';
+  if(!rows.length)h+='<tr><td colspan="7" class="mut">No trials match.</td></tr>';
+  rows.forEach(function(t){
+    var fs=parseInt(t.first_seen,10)||0;
+    var stD=fs?new Date(fs*1000).toISOString().replace('T',' ').slice(0,16)+' UTC':'—';
+    var exD=fs?new Date((fs+7*86400)*1000).toISOString().replace('T',' ').slice(0,16)+' UTC':'—';
+    var a=trialActive(t);
+    var left=Math.max(0,(fs+7*86400)-Math.floor(Date.now()/1000));
+    var leftTxt=a?(Math.floor(left/86400)+'d '+Math.floor((left%86400)/3600)+'h'):'—';
+    var stChip=a?'<span class="chip c-ok">active</span>':'<span class="chip c-mut">expired</span>';
+    var conv=trialConverted(t);
+    var convCell=conv?'<a href="#" class="mono sm" data-lic="'+esc(conv)+'">'+esc(conv)+'</a>':'<span class="mut">—</span>';
+    h+='<tr'+(a?' class="selrow"':'')+'>'
+      +'<td class="sm">'+esc(PNAME[t.product]||t.product||'-')+'</td>'
+      +'<td class="mono sm">'+esc(t.mid||'-')+(t.reset_note?'<div class="sm mut" title="'+esc(t.reset_note)+'">reset</div>':'')+'</td>'
+      +'<td class="sm nw">'+stD+'</td>'
+      +'<td class="sm nw">'+exD+'</td>'
+      +'<td class="sm nw">'+leftTxt+'</td>'
+      +'<td>'+stChip+'</td>'
+      +'<td>'+convCell+'</td>'
+      +'</tr>';
+  });
+  el.innerHTML=h+'</tbody>';
+}
+function exportTrialsCsv(){
+  var TR=(DATA&&DATA.trials)||[],TS=(DATA&&DATA.trialStats)||{total:0};
+  var head=['product','machine_id','first_seen_utc','expiry_utc','status','time_left','converted_key'];
+  var rows=TR.map(function(t){
+    var fs=parseInt(t.first_seen,10)||0;
+    var a=trialActive(t);
+    var left=Math.max(0,(fs+7*86400)-Math.floor(Date.now()/1000));
+    return [t.product,t.mid,fs?new Date(fs*1000).toISOString():'',fs?new Date((fs+7*86400)*1000).toISOString():'',a?'active':'expired',a?Math.floor(left/3600)+'h':'0',trialConverted(t)];
+  });
+  var txt='\\ufeff'+head.join(',')+'\\n'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\\n')
+    +'\\n\\ntrial_downloads_total,'+(TS.total||0)+'\\n';
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));
+  a.download='3sverse-trials.csv';document.body.appendChild(a);a.click();a.remove();
+}
 function csvCell(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"';}
 function exportCsv(kind){
   var rows,head,name;
@@ -1785,6 +1958,7 @@ document.getElementById('key').addEventListener('keydown',function(ev){if(ev.key
 document.addEventListener('click',function(ev){
   var t=ev.target;
   if(t&&t.getAttribute&&t.getAttribute('data-ref')){ev.preventDefault();document.getElementById('q').value=t.getAttribute('data-ref');renderOrders();window.scrollTo({top:0,behavior:'smooth'});}
+  if(t&&t.getAttribute&&t.getAttribute('data-lic')){ev.preventDefault();document.getElementById('ql').value=t.getAttribute('data-lic');renderLic();window.scrollTo({top:0,behavior:'smooth'});}
 });
 setInterval(function(){if(DATA&&document.getElementById('auto').checked)loadData();},60000);
 if(KEY)loadData();
@@ -1891,6 +2065,13 @@ export default {
       const ct = url.searchParams.get("ct") || "";
       if (!(await verifyTurnstile(env, ct, inboxIp(request)))) {
         return challengePage(request, env, url.pathname + "?product=" + encodeURIComponent(tproduct));
+      }
+      /* Count only completed (Turnstile-passed) trial clicks. Best effort:
+         a counter hiccup must never block the actual download. */
+      try {
+        await bumpTrialDownloads(env, tproduct);
+      } catch (e) {
+        console.log("trial counter bump failed:", String((e && e.message) || e));
       }
       return Response.redirect(target, 302);
     }

@@ -14,13 +14,14 @@
  * day; the table stays pure pricing information. 3 billing options:
  * Monthly | Annual | Lifetime.
  *
- * Owner 2026-12-16 ("bundle sab per 2 pc hi kardo"): the bundle's
- * "· covers 2 PCs" note used to sit ONLY next to the lifetime price, which
- * read as if the 2-PC coverage were a lifetime-only perk. The deal is
- * plan-independent (LS bundle SKUs on monthly, annual AND lifetime all
- * state "2 licenses of each tool — 6 licenses total"), so the note now
- * shows on all three columns. Same day: the Annual cell computes through
- * perPcPrice() like the others, so US-sale-calendar pricing shows here too.
+ * Owner 2026-12-16 ("bundle monthly aur annual per 2nd pc free nahi hai —
+ * fix karo"): the bundle's "· covers 2 PCs" note used to sit ONLY next to the
+ * lifetime price, which read as if the free 2nd PC were a lifetime-only
+ * perk. The deal is plan-independent (LS bundle descriptions on monthly,
+ * annual AND lifetime all state "2 licenses of each tool — 6 licenses
+ * total"), so the note now shows on all three columns. Same fix day: the
+ * Annual cell now computes through perPcPrice() like the other columns, so
+ * US-sale-calendar pricing shows here too instead of the bare list price.
  */
 import { PRODUCTS, formatUSD, activeSale, perPcPrice, type Product } from '@/lib/catalog';
 
@@ -36,7 +37,7 @@ function colPrices(p: Product) {
   };
 }
 
-/** The bundle's 2-PC note — shown on EVERY billing column (owner
+/** The bundle's free-2nd-PC note — shown on EVERY billing column (owner
  *  2026-12-16: it must not read as a lifetime-only perk). */
 function TwoPcsNote() {
   return (
