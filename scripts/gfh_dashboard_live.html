@@ -432,26 +432,26 @@
     <button id="themeToggle" class="btn-export" onclick="toggleTheme()" title="Toggle Light/Dark Theme" style="font-size: 15px; padding: 4px 8px;">☀️</button>
     <div class="pill pill-blue">Confidential</div>
     <div class="pill pill-green">C-Suite Review</div>
-    <button class="btn-export" onclick="exportToPNG()">⬇ GFH Dashboard</button>
+    <button class="btn-export" onclick="exportToPNG()" title="⬇ GFH Dashboard">⬇ GFH Dashboard</button>
   </div>
 </div>
 
 <div class="slicer-bar">
   <div class="slicer-group">
     <label>District</label>
-    <select id="slicer-district" class="slicer-select" onchange="triggerFilterUpdate()">
+    <select id="slicer-district" class="slicer-select" onchange="triggerFilterUpdate()" title="slicer-district">
       <option value="All">All Districts</option>
     </select>
   </div>
   <div class="slicer-group">
     <label>Store</label>
-    <select id="slicer-store" class="slicer-select" onchange="triggerFilterUpdate()">
+    <select id="slicer-store" class="slicer-select" onchange="triggerFilterUpdate()" title="slicer-store">
       <option value="All">All Stores</option>
     </select>
   </div>
   <div class="slicer-group">
     <label>Year</label>
-    <select id="slicer-year" class="slicer-select" onchange="triggerFilterUpdate()">
+    <select id="slicer-year" class="slicer-select" onchange="triggerFilterUpdate()" title="slicer-year">
       <option value="All">All Years</option>
       <option value="2026">2026</option>
       <option value="2025">2025</option>
@@ -459,7 +459,7 @@
   </div>
   <div class="slicer-group">
     <label>Quarter</label>
-    <select id="slicer-quarter" class="slicer-select" onchange="triggerFilterUpdate()">
+    <select id="slicer-quarter" class="slicer-select" onchange="triggerFilterUpdate()" title="slicer-quarter">
       <option value="All">All Quarters</option>
       <option value="Q1">Q1 (Jan-Mar)</option>
       <option value="Q2">Q2 (Apr-Jun)</option>
@@ -469,7 +469,7 @@
   </div>
   <div class="slicer-group">
     <label>Month</label>
-    <select id="slicer-month" class="slicer-select" onchange="triggerFilterUpdate()">
+    <select id="slicer-month" class="slicer-select" onchange="triggerFilterUpdate()" title="slicer-month">
       <option value="All">All Months</option>
       <option value="0">January</option>
       <option value="1">February</option>
@@ -821,7 +821,7 @@
 
 </div>
 
-<button id="scrollTopBtn" onclick="scrollToTop()" style="display: none;">↑</button>
+<button id="scrollTopBtn" onclick="scrollToTop()" style="display: none;" title="↑">↑</button>
 
 <script>
 // ==========================================================
@@ -1909,5 +1909,6 @@ function showError(msg) {
 triggerFilterUpdate();
 
 </script>
+<script src="ui_tooltips.js" defer></script>
 </body>
 </html>

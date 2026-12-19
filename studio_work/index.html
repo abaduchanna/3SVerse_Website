@@ -92,8 +92,8 @@
   </div>
   <label>MASTER KEY (64 HEX)</label>
   <textarea id="seed_input" placeholder="license_private.key ka content yahan paste karo"></textarea>
-  <button class="btn btn-primary" onclick="setupImport()">IMPORT &amp; START</button>
-  <button class="btn btn-ghost" onclick="setupGenerate()">Nayi key generate karo (reset)</button>
+  <button class="btn btn-primary" onclick="setupImport()" title="IMPORT &amp;amp; START">IMPORT &amp; START</button>
+  <button class="btn btn-ghost" onclick="setupGenerate()" title="Nayi key generate karo (reset)">Nayi key generate karo (reset)</button>
 </section>
 
 <!-- MAIN -->
@@ -103,8 +103,8 @@
     <div class="pubwrap">
       <div id="pubkey" class="mono">—</div>
       <div class="btn-row">
-        <button class="btn btn-ghost" style="margin-top:0" onclick="exportSeed()">Copy key</button>
-        <button class="btn btn-ghost" style="margin-top:0" onclick="setupWipe()">Forget</button>
+        <button class="btn btn-ghost" style="margin-top:0" onclick="exportSeed()" title="Copy key">Copy key</button>
+        <button class="btn btn-ghost" style="margin-top:0" onclick="setupWipe()" title="Forget">Forget</button>
       </div>
     </div>
   </section>
@@ -116,16 +116,16 @@
 
     <label>PRODUCTS</label>
     <div class="chips">
-      <label class="chip"><input type="checkbox" id="p_ordering" checked /> Device Ordering</label>
-      <label class="chip"><input type="checkbox" id="p_extractor" checked /> Incentive Extractor</label>
-      <label class="chip"><input type="checkbox" id="p_rebate" checked /> Rebate Filing</label>
-      <label class="chip"><input type="checkbox" id="p_bundle" onclick="toggleBundle(this)" /> All-in-one Bundle</label>
+      <label class="chip"><input type="checkbox" id="p_ordering" checked  title="p_ordering"> Device Ordering</label>
+      <label class="chip"><input type="checkbox" id="p_extractor" checked  title="p_extractor"> Incentive Extractor</label>
+      <label class="chip"><input type="checkbox" id="p_rebate" checked  title="p_rebate"> Rebate Filing</label>
+      <label class="chip"><input type="checkbox" id="p_bundle" onclick="toggleBundle(this)"  title="p_bundle"> All-in-one Bundle</label>
     </div>
 
     <div class="grid2" style="margin-top:10px">
       <div>
         <label>PLAN</label>
-        <select id="plan" onchange="onPlanChange()">
+        <select id="plan" onchange="onPlanChange()" title="plan">
           <option value="lifetime">Lifetime</option>
           <option value="annual">Annual (365d)</option>
           <option value="monthly">Monthly (30d)</option>
@@ -152,7 +152,7 @@
     <label>MACHINE PIN (optional)</label>
     <input type="text" id="machine_pin" placeholder="khaali chhodo = koi pin nahi" />
 
-    <button class="btn btn-primary" onclick="generate()">GENERATE + SIGN</button>
+    <button class="btn btn-primary" onclick="generate()" title="GENERATE + SIGN">GENERATE + SIGN</button>
   </section>
 
   <section class="card" id="result">
@@ -160,21 +160,22 @@
     <div id="out_key" class="mono">—</div>
     <div id="out_meta" class="mono">form bharna aur GENERATE dabao</div>
     <div class="btn-row">
-      <button class="btn btn-ghost" style="margin-top:10px" onclick="copyKey()">Copy key</button>
-      <button class="btn btn-ghost" style="margin-top:10px" onclick="downloadLic()">.lic file</button>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="copyKey()" title="Copy key">Copy key</button>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="downloadLic()" title=".lic file">.lic file</button>
     </div>
-    <button class="btn btn-ghost" onclick="shareLic()">Share (WhatsApp etc.)</button>
+    <button class="btn btn-ghost" onclick="shareLic()" title="Share (WhatsApp etc.)">Share (WhatsApp etc.)</button>
   </section>
 
   <section class="card">
     <h2>JOURNAL · <span id="jcount">0</span> ISSUED</h2>
     <div id="journal"></div>
-    <button class="btn btn-ghost" onclick="exportJournal()">Journal export (JSON)</button>
+    <button class="btn btn-ghost" onclick="exportJournal()" title="Journal export (JSON)">Journal export (JSON)</button>
   </section>
 </div>
 
 <div id="toast"></div>
 <footer class="mono">3SVERSE · <span id="year"></span> · DEVELOPED BY WWW.3SVERSE.COM</footer>
 <script src="app.js"></script>
+<script src="ui_tooltips.js" defer></script>
 </body>
 </html>
