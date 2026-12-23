@@ -68,7 +68,7 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
           {formatUSD(lifetime)}
         </span>
         <span className="pb-0.5 text-[12px] font-light text-muted-foreground">
-          {isBundle ? 'one-time · buy 1 complete bundle, get 1 free · covers 2 PCs' : 'one-time · one PC · unlimited stores'}
+          {isBundle ? 'one-time · covers 2 PCs' : 'one-time · one PC · unlimited stores'}
         </span>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-light text-muted-foreground">
@@ -95,10 +95,10 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
           {discountPercent(product, 'annual', 1) > 0 ? (
             <> <s className="opacity-70">{formatUSD(product.prices.annual)}</s> <span className="text-brand-cyan">(−{discountPercent(product, 'annual', 1)}%)</span></>
           ) : null}
-          {/* owner 2026-12-16: the free 2nd PC used to sit only on the
-              lifetime headline — state it on the monthly/annual line too, it
-              applies to every billing plan (LS bundle SKUs all say so) */}
-          {isBundle ? ' — 2nd PC free on every plan' : null}
+          {/* owner 2026-12-16 "bundle sab per 2 pc hi kardo": the 2-PC coverage
+              used to sit only on the lifetime headline — state it on the
+              monthly/annual line too, it applies to every billing plan */}
+          {isBundle ? ' — covers 2 PCs on every plan' : null}
         </span>
       </div>
 
@@ -197,9 +197,8 @@ export default function Pricing() {
         </p>
         <p className="rounded-2xl border border-brand-cyan/25 bg-brand-cyan/[.06] px-5 py-4 text-foreground">
           <strong className="font-medium">Bundle math:</strong>{' '}
-          Buying all 3 tools separately for 1 PC costs $2,997. The Full Bundle gives you all 3 tools on 2 PCs — six
-          tool activations total — and the free 2nd PC comes with every billing plan: monthly, annual and lifetime
-          alike.
+          The Full Bundle gives you all 3 tools on 2 PCs — six tool activations total — and the 2-PC coverage comes
+          with every billing plan: monthly, annual and lifetime alike.
         </p>
       </div>
 
