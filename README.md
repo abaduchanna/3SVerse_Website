@@ -13,7 +13,7 @@
 | **License Studio** | License / product / pricing management for the 3S Verse store (Lemon Squeezy powered) | [3SVerse_License_Studio](https://github.com/abaduchanna/3SVerse_License_Studio) |
 | **MangoDisk** | Disk cleaner for Android — temp/log/cache sweep, large-file finder (50 MB+), review-then-clean, fully on-device | [MangoDisk](https://github.com/abaduchanna/MangoDisk) |
 | **NetSpeedMeter** | Network speed display embedded in the Windows 10/11 taskbar (SetParent technique, TrafficMonitor-style) | [NetSpeedMeter](https://github.com/abaduchanna/NetSpeedMeter) |
-| **Facebook Group Poster / Live Poster** | Scheduled posting + live announcements across Facebook groups | [FB_Live_Group_Poster](https://github.com/abaduchanna/FB_Live_Group_Poster) |
+| **LiveBlabber** | Scheduled posting + live announcements across Facebook groups | [LiveBlabber](https://github.com/abaduchanna/LiveBlabber) |
 | **LinkedIn Poster** | Browser-mode LinkedIn posting automation | [3SVerse_LinkedIn_Poster](https://github.com/abaduchanna/3SVerse_LinkedIn_Poster) |
 | **3SVerse Bridge** | Encrypted operator bridge connecting desktops, browser extension relay, and automation agents | [3SVerse_Bridge](https://github.com/abaduchanna/3SVerse_Bridge) |
 
