@@ -394,7 +394,7 @@ function Security() {
       <Section title="Download integrity">
         <p>
           Every portable executable is served from a controlled GitHub repository and is re-published on a fixed
-          sync schedule. The <a className="text-brand-cyan hover:underline" href="#/download">Download page</a>{' '}
+          sync schedule. The <a className="text-brand-cyan hover:underline" href="/download/">Download page</a>{' '}
           shows the live SHA-256 checksum of each file straight from that repository — verify the file you
           downloaded against it before running. There is one build per tool and it is the same public file for
           everyone: it opens as a free 7-day trial, and a license key unlocks the full version. Paid delivery is
@@ -431,11 +431,11 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-8 px-5 lg:px-8">
-          <a href="#/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
+          <a href="/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
             <img src="/logo-240.webp" alt="3SVerse" width={789} height={240} className="h-7 w-auto" />
           </a>
           <a
-            href="#/"
+            href="/"
             data-testid="legal-back"
             className="inline-flex items-center gap-2 rounded-xl border border-input px-3.5 py-2 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
           >
@@ -462,12 +462,12 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
 
         <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-7 font-mono-tech text-[10px] uppercase tracking-[.18em] text-muted-foreground">
           <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-brand-cyan" /> 3SVerse — operator-built software</span>
-          <a href="#/download" className="transition-colors hover:text-foreground">Download</a>
-          <a href="#/security" className="transition-colors hover:text-foreground">Security</a>
-          <a href="#/privacy" className="transition-colors hover:text-foreground">Privacy</a>
-          <a href="#/terms" className="transition-colors hover:text-foreground">Terms</a>
-          <a href="#/refund" className="transition-colors hover:text-foreground">Refund</a>
-          <a href="#/eula" className="transition-colors hover:text-foreground">EULA</a>
+          <a href="/download/" className="transition-colors hover:text-foreground">Download</a>
+          <a href="/security/" className="transition-colors hover:text-foreground">Security</a>
+          <a href="/privacy/" className="transition-colors hover:text-foreground">Privacy</a>
+          <a href="/terms/" className="transition-colors hover:text-foreground">Terms</a>
+          <a href="/refund/" className="transition-colors hover:text-foreground">Refund</a>
+          <a href="/eula/" className="transition-colors hover:text-foreground">EULA</a>
         </div>
         <p className="mt-8 text-[12.5px] font-light leading-5 text-muted-foreground">
           3SVerse is an independent software provider and is not affiliated with, endorsed by, or sponsored by

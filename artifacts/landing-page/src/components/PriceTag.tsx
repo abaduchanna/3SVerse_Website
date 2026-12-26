@@ -23,7 +23,7 @@ export function PriceTag({ product, model, compact = false }: { product: Product
         {off ? (
           <>
             {' '}
-            <s className="text-mute"><span className="sr-only">was </span>{formatUSD(list)}</s>
+            <s className="text-muted-foreground"><span className="sr-only">was </span>{formatUSD(list)}</s>
           </>
         ) : null}
       </span>

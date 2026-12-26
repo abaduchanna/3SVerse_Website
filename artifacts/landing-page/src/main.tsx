@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import App from './App';
 
@@ -16,4 +16,13 @@ import '@fontsource/dm-mono/500.css';
 
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+const root = document.getElementById('root')!;
+// A generated page already contains its own content. A #/ route on top of it shows another page.
+if (root.dataset.prerendered !== undefined && !window.location.hash.startsWith('#/')) {
+  // Live sale prices differ from the regular prices in the HTML; React then renders them itself.
+  hydrateRoot(root, <App />, { onRecoverableError: () => undefined });
+} else {
+  root.replaceChildren();
+  createRoot(root).render(<App />);
+}
+document.documentElement.classList.remove('hash-view');

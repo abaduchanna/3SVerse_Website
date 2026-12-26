@@ -240,8 +240,22 @@ const ROUTES = {
 
 const SHIM = (view) => `<script>(function(){var p=location.pathname.replace(/\\/+$/,'').toLowerCase();var map={'/privacy':'#/privacy','/terms':'#/terms','/refund':'#/refund','/eula':'#/eula','/security':'#/security','/about':'#/about','/pricing':'#/pricing','/download':'#/download','/trial':'#/download','/demo':'#/demo','/vidapay-rebate-filing':'#/rebate-filing','/front-office-automation':'#/front-office','/watch/rebate-filing':'#/watch/rebate-filing','/watch/incentive-extractor':'#/watch/incentive-extractor','/watch/device-ordering':'#/watch/device-ordering'};var v=map[p];if(v){location.replace(location.origin+'/'+v+location.search);}})();</script>`;
 
-function buildPage(route, meta) {
-  let html = readFileSync(indexHtml, "utf-8");
+// Pages that only forward (order status needs the query string; /trial/ is an alias).
+const FORWARD = new Set(["order", "trial"]);
+const viewScript = (view) => `<script>window.__VIEW__=${JSON.stringify(view)}</script>`;
+
+/** Put the rendered page inside #root in place of the loading splash. */
+function fillRoot(html, content) {
+  // The page text is in the HTML now, so the short no-JavaScript summary would only repeat it.
+  html = html.replace(/<noscript>(?:(?!<\/noscript>)[\s\S])*<h1[\s\S]*?<\/noscript>/, "");
+  const open = html.indexOf('<div id="root">');
+  const close = html.lastIndexOf("</div>");
+  if (open === -1 || close < open) throw new Error("no #root in built index.html");
+  return `${html.slice(0, open)}<div id="root" data-prerendered>${content}${html.slice(close)}`;
+}
+
+async function buildPage(route, meta) {
+  let html = template;
 
   // 1. replace homepage <title> with the route title
   html = html.replace(
@@ -282,7 +296,8 @@ function buildPage(route, meta) {
   const headOpen = html.indexOf("<head>");
   if (headOpen === -1) throw new Error("no <head> in built index.html");
   const injectAt = headOpen + "<head>".length;
-  const shim = meta.shim ? SHIM(meta.shim) : "";
+  const shim = !meta.shim ? "" : FORWARD.has(route) ? SHIM(meta.shim) : viewScript(meta.shim);
+  if (meta.shim && !FORWARD.has(route)) html = fillRoot(html, await render(meta.shim));
   html =
     html.slice(0, injectAt) +
     `\n    ${shim}` +
@@ -299,10 +314,13 @@ if (!existsSync(indexHtml)) {
   process.exit(1);
 }
 
+const template = readFileSync(indexHtml, "utf-8");
+const { render } = await import(new URL("./dist/ssr/prerender.js", import.meta.url));
 const written = [];
 for (const [route, meta] of Object.entries(ROUTES)) {
-  written.push(buildPage(route, meta));
+  written.push(await buildPage(route, meta));
 }
+writeFileSync(indexHtml, fillRoot(template, await render("")));
 console.log(`generate-routes: wrote ${written.length} route pages -> ${written.join(", ")}`);
 
 // sanity: every generated page must have its own canonical + title
@@ -313,11 +331,14 @@ for (const [route, meta] of Object.entries(ROUTES)) {
   if (canon !== meta.canonical || title !== meta.title) {
     throw new Error(`route ${route}: canonical/title injection failed`);
   }
-  if (meta.shim && !html.includes("location.replace")) {
-    throw new Error(`route ${route}: shim missing`);
+  if (FORWARD.has(route) ? !html.includes("location.replace") : !html.includes("window.__VIEW__=")) {
+    throw new Error(`route ${route}: view script missing`);
+  }
+  if (!FORWARD.has(route) && !/<h1[\s>]/.test(html)) {
+    throw new Error(`route ${route}: page text missing from HTML`);
   }
   if (meta.jsonld && !html.includes('"@type":"VideoObject"')) {
     throw new Error(`route ${route}: VideoObject JSON-LD missing`);
   }
 }
-console.log("generate-routes: all pages verified (canonical + title + shim)");
+console.log("generate-routes: all pages verified (canonical + title + view + page text)");

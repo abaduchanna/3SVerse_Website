@@ -134,13 +134,13 @@ export default function FrontOffice() {
 
       <div className="mt-8 flex flex-wrap gap-3">
         <a
-          href="#/download"
+          href="/download/"
           className="inline-flex items-center gap-2 rounded-xl bg-brand-cyan px-5 py-3 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90"
         >
           Start the free 7-day trial <ArrowRight className="h-4 w-4" />
         </a>
         <a
-          href="#/pricing"
+          href="/pricing/"
           className="inline-flex items-center gap-2 rounded-xl border border-input px-5 py-3 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/40"
         >
           See pricing
@@ -275,13 +275,13 @@ export default function FrontOffice() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a
-            href="#/download"
+            href="/download/"
             className="inline-flex items-center gap-2 rounded-xl bg-brand-cyan px-5 py-3 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90"
           >
             Download the free trial <ArrowRight className="h-4 w-4" />
           </a>
           <a
-            href="#/pricing"
+            href="/pricing/"
             className="inline-flex items-center gap-2 rounded-xl border border-input px-5 py-3 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/40"
           >
             Compare plans

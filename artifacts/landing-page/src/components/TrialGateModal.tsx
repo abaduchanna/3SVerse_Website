@@ -186,7 +186,7 @@ export default function TrialGateModal({ open, productName, onClose, onUnlocked 
             <p className="flex items-start gap-2 text-[11.5px] font-light leading-4 text-muted-foreground">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-cyan" />
               We only use this to send your license and support — no spam, ever
-              (see the <a href="#/privacy" className="underline decoration-foreground/30 underline-offset-2 hover:text-foreground">privacy policy</a>).
+              (see the <a href="/privacy/" className="underline decoration-foreground/30 underline-offset-2 hover:text-foreground">privacy policy</a>).
             </p>
           </form>
         )}

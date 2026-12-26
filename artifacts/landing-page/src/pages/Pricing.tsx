@@ -115,13 +115,13 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
 
       <div className="mt-6 flex flex-col gap-2 pt-1">
         <a
-          href="#/download"
+          href="/download/"
           data-testid={`pricing-cta-${product.id}`}
           className="group inline-flex items-center justify-center gap-2.5 rounded-xl border bg-white px-5 py-3 text-[14px] font-semibold tracking-tight text-[#0b0a10] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f7f3e8]"
         >
           Download the free trial <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </a>
-        <a href="#/download" className="text-center text-[12px] font-light text-muted-foreground transition-colors hover:text-brand-cyan">
+        <a href="/download/" className="text-center text-[12px] font-light text-muted-foreground transition-colors hover:text-brand-cyan">
           .exe · no installation · no card
         </a>
       </div>
@@ -191,7 +191,7 @@ export default function Pricing() {
           {(() => {
             const s = activeSale();
             if (s) return `${s.label}: ${s.pct}% off every plan is live now — prices below already include it, and the discount is applied automatically at checkout.`;
-            return LAUNCH_OFFER.active ? LAUNCH_OFFER.note : 'Launch pricing has ended — list prices below.';
+            return LAUNCH_OFFER.active ? LAUNCH_OFFER.note : 'The prices below are what you pay at checkout.';
           })()}{' '}
           Running 10 or more PCs? <a className="text-brand-cyan hover:underline" href="mailto:Connect@3SVerse.com">Message us</a> for district pricing.
         </p>

@@ -68,7 +68,7 @@ export default function About() {
           Explore the dealer tools <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </a>
         <a
-          href="#/pricing"
+          href="/pricing/"
           data-testid="about-cta-pricing"
           className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-input px-6 py-3.5 text-[15px] font-medium text-foreground transition-colors hover:border-brand-cyan/70 hover:text-brand-cyan"
         >
@@ -104,7 +104,7 @@ export default function About() {
           {PRODUCTS.map((p) => (
             <a
               key={p.id}
-              href="#/pricing"
+              href="/pricing/"
               data-testid={`about-product-${p.id}`}
               className="group rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/60"
             >
@@ -138,14 +138,14 @@ export default function About() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a
-            href="#/download"
+            href="/download/"
             data-testid="about-cta-download"
             className="group inline-flex items-center justify-center gap-2.5 rounded-xl border bg-white px-6 py-3.5 text-[15px] font-semibold tracking-tight text-[#0b0a10] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f7f3e8]"
           >
             Start with a free trial <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
           </a>
           <a
-            href="#/terms"
+            href="/terms/"
             className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-input px-6 py-3.5 text-[15px] font-medium text-foreground transition-colors hover:border-brand-cyan/70 hover:text-brand-cyan"
           >
             Read the terms

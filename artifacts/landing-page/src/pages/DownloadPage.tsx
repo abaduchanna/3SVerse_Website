@@ -9,6 +9,7 @@
  * assets), so the values shown always match the file a visitor downloads
  * right now — the builds re-publish on a fixed sync schedule.
  */
+import { DELIVERY } from '@/lib/catalog';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, FileDown, KeyRound, ShieldAlert, ShieldCheck } from 'lucide-react';
 import TrialGateModal from '@/components/TrialGateModal';
@@ -108,11 +109,11 @@ export default function DownloadPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-8 px-5 lg:px-8">
-          <a href="#/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
+          <a href="/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
             <img src="/logo-240.webp" alt="3SVerse" width={789} height={240} className="h-7 w-auto" />
           </a>
           <a
-            href="#/"
+            href="/"
             data-testid="download-back"
             className="inline-flex items-center gap-2 rounded-xl border border-input px-3.5 py-2 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
           >
@@ -282,7 +283,7 @@ export default function DownloadPage() {
           </div>
           <ol className="mt-3 space-y-2 text-[13.5px] font-light leading-6 text-foreground/75">
             <li>1. Open the .exe — there is nothing to install, and the full 7-day trial starts.</li>
-            <li>2. Buy a license key — it arrives by email within 2 business hours on business days (US Central); after-hours orders ship first thing next morning.</li>
+            <li>2. Buy a license key — it arrives {DELIVERY.instant}, or for invoice orders {DELIVERY.invoice}.</li>
             <li>3. Paste the key into the app&apos;s Activate box — that PC is unlocked permanently.</li>
           </ol>
           {ACTIVATION_VIDEO_URL ? (
@@ -353,9 +354,9 @@ export default function DownloadPage() {
           </ul>
           <p className="mt-4 text-[12.5px] leading-5 text-muted-foreground">
             More detail:{' '}
-            <a href="#/security" className="text-brand-cyan hover:underline">Security</a> ·{' '}
-            <a href="#/eula" className="text-brand-cyan hover:underline">License terms</a> ·{' '}
-            <a href="#/privacy" className="text-brand-cyan hover:underline">Privacy</a>
+            <a href="/security/" className="text-brand-cyan hover:underline">Security</a> ·{' '}
+            <a href="/eula/" className="text-brand-cyan hover:underline">License terms</a> ·{' '}
+            <a href="/privacy/" className="text-brand-cyan hover:underline">Privacy</a>
             {publishedAt ? ` · Builds published ${publishedAt}` : ''}
           </p>
         </div>

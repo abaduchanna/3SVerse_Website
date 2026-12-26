@@ -207,6 +207,8 @@ export function saleEndLabel(sale: SaleEvent): string {
 /** The sale running RIGHT NOW (first calendar window containing `now`),
  *  or null between events. Windows never overlap by design. */
 export function activeSale(now: number = Date.now()): SaleEvent | null {
+  // Prerendered pages carry regular prices, so they never show an expired sale.
+  if (import.meta.env.SSR) return null;
   for (const s of SALE_CALENDAR) {
     if (now >= Date.parse(s.startsAtUTC) && now < Date.parse(s.endsAtUTC)) return s;
   }
@@ -307,7 +309,7 @@ export const TRIAL_DOWNLOADS: Record<string, string> = {
   rebate: `${TRIAL_BASE}VidaPay_Rebate_Filing_Qt.exe`,
   /* Bundle → the branded download page lists all three portable executables
      with live SHA-256 checksums. */
-  bundle: '/#/download',
+  bundle: '/download/',
 };
 
 /** Versionless trial download URL for a product ('' hides its button).

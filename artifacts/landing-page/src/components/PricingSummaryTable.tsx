@@ -22,19 +22,8 @@
  * shows on all three columns. Same day: the Annual cell computes through
  * perPcPrice() like the others, so US-sale-calendar pricing shows here too.
  */
-import { PRODUCTS, formatUSD, activeSale, perPcPrice, type Product } from '@/lib/catalog';
-
-function colPrices(p: Product) {
-  /* perPcPrice = launch-aware + US-sale-calendar-aware (catalog.ts is the
-     single source of truth) — the table flips itself at every sale boundary.
-     All three paid models go through it so no column drifts off the price
-     the checkout actually charges. */
-  return {
-    monthly: perPcPrice(p, 'monthly', 1),
-    annual: perPcPrice(p, 'annual', 1),
-    lifetime: perPcPrice(p, 'lifetime', 1),
-  };
-}
+import { PriceTag } from '@/components/PriceTag';
+import { PRODUCTS, activeSale } from '@/lib/catalog';
 
 /** The bundle's 2-PC note — shown on EVERY billing column (owner
  *  2026-12-16: it must not read as a lifetime-only perk). */
@@ -47,9 +36,9 @@ function TwoPcsNote() {
 export default function PricingSummaryTable() {
   return (
     <div data-testid="pricing-summary-table" className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13.5px]">
-          <thead>
+      <div className="relative overflow-x-auto">
+        <table className="w-full text-left text-[13.5px] max-sm:block">
+          <thead className="max-sm:hidden">
             <tr className="border-b border-border font-mono-tech text-[10px] uppercase tracking-[.18em] text-muted-foreground">
               <th className="px-5 py-3.5 font-normal">Tool</th>
               <th className="px-5 py-3.5 font-normal">Monthly</th>
@@ -57,17 +46,16 @@ export default function PricingSummaryTable() {
               <th className="px-5 py-3.5 font-normal">Lifetime</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block">
             {PRODUCTS.map((p) => {
-              const { monthly, annual, lifetime } = colPrices(p);
               const isBundle = p.id === 'bundle';
               return (
-                <tr key={p.id} className="border-b border-border last:border-b-0" data-testid={`pricing-row-${p.id}`}>
-                  <td className="px-5 py-3.5 font-medium text-foreground">{p.name}</td>
-                  <td className="px-5 py-3.5 text-foreground/85">{formatUSD(monthly)}/mo{isBundle ? <TwoPcsNote /> : null}</td>
-                  <td className="px-5 py-3.5 text-foreground/85">{formatUSD(annual)}/yr{isBundle ? <TwoPcsNote /> : null}</td>
-                  <td className="px-5 py-3.5 text-foreground/85">
-                    {formatUSD(lifetime)}
+                <tr key={p.id} className="border-b border-border last:border-b-0 max-sm:block max-sm:py-3" data-testid={`pricing-row-${p.id}`}>
+                  <td className="px-5 py-3.5 font-medium text-foreground max-sm:block max-sm:py-1.5">{p.name}</td>
+                  <td data-label="Monthly" className="px-5 py-3.5 text-foreground/85 max-sm:flex max-sm:flex-wrap max-sm:gap-x-2 max-sm:py-1.5 max-sm:before:w-20 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]"><PriceTag product={p} model="monthly" compact />{isBundle ? <TwoPcsNote /> : null}</td>
+                  <td data-label="Annual" className="px-5 py-3.5 text-foreground/85 max-sm:flex max-sm:flex-wrap max-sm:gap-x-2 max-sm:py-1.5 max-sm:before:w-20 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]"><PriceTag product={p} model="annual" compact />{isBundle ? <TwoPcsNote /> : null}</td>
+                  <td data-label="Lifetime" className="px-5 py-3.5 text-foreground/85 max-sm:flex max-sm:flex-wrap max-sm:gap-x-2 max-sm:py-1.5 max-sm:before:w-20 max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]">
+                    <PriceTag product={p} model="lifetime" compact />
                     {isBundle ? <TwoPcsNote /> : null}
                   </td>
                 </tr>
@@ -78,7 +66,7 @@ export default function PricingSummaryTable() {
       </div>
       {activeSale() ? (
         <p className="border-t border-border px-5 py-3 text-[11.5px] font-light leading-5 text-brand-cyan">
-          {activeSale()!.label}: {activeSale()!.pct}% off is live now — the prices in this table already include it. The discount is applied automatically at checkout (code {activeSale()!.code}).
+          {activeSale()!.label}: {activeSale()!.pct}% off is live now — sale prices are shown next to the regular price. The discount is applied automatically at checkout (code {activeSale()!.code}).
         </p>
       ) : null}
       <p className="border-t border-border px-5 py-3 text-[11.5px] font-light leading-5 text-muted-foreground">

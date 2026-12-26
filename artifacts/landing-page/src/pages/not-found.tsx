@@ -25,13 +25,13 @@ export default function NotFound() {
 
           <div className="mt-6 flex flex-wrap gap-3">
             <a
-              href="#/"
+              href="/"
               className="inline-flex items-center rounded-xl border bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
             >
               Go to the home page
             </a>
             <a
-              href="#/download"
+              href="/download/"
               className="inline-flex items-center rounded-xl border border-input px-4 py-2.5 text-[13.5px] font-medium text-foreground transition-colors hover:border-brand-cyan/60 hover:text-brand-cyan"
             >
               Download the tools

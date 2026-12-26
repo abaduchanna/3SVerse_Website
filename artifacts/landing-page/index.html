@@ -643,18 +643,24 @@
            this index.html) is still served from a CDN edge for those paths.
            /invoice = Invoice Studio (seller-only, password-gated page). */
         var m = location.pathname.replace(/\/+$/, '').toLowerCase().match(/^\/(privacy|terms|refund|eula|security|download|order|trial|invoice)$/);
-        if (m) {
+        if (m && !window.__VIEW__) {
           location.replace(location.origin + '/#/' + m[1]);
           return;
         }
+        if (location.hash.startsWith('#/')) document.documentElement.classList.add('hash-view');
+        /* A section link clicked on another page of this site (/#faq) opens at that section. */
+        var nav = performance.getEntriesByType('navigation')[0];
         if (location.hash && !location.hash.startsWith('#/')) {
-          /* "#/…" are app routes (e.g. #/download = the download page) — they
-             must survive; only section anchors (#contact, …) are stripped. */
+          if (document.referrer.indexOf(location.origin + '/') === 0 && (!nav || nav.type !== 'reload')) {
+            window.__SECTION__ = location.hash;
+            return;
+          }
           try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
         }
         scrollTo(0, 0);
       })();
     </script>
+    <style>.hash-view #root{visibility:hidden}</style>
   </head>
   <body>
     <noscript>

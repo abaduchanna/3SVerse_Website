@@ -42,6 +42,14 @@ function Home() {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     };
+    if (window.__SECTION__) {
+      const el = document.getElementById(window.__SECTION__.slice(1));
+      window.__SECTION__ = undefined;
+      if (el) {
+        el.scrollIntoView({ behavior: 'instant' });
+        return;
+      }
+    }
     stripToHero();
     let userInteracted = false;
     const markInteraction = () => { userInteracted = true; };
@@ -123,14 +131,33 @@ function Router() {
   );
 }
 
-function App() {
+declare global {
+  interface Window { __VIEW__?: string; __SECTION__?: string }
+}
+
+/** The page to show: a #/ route wins, then the view set by a generated page such as /pricing/. */
+const currentView = () => (window.location.hash.startsWith('#/') ? window.location.hash : (window.__VIEW__ ?? window.location.hash));
+
+function App({ view = '' }: { view?: string }) {
   // Legal, download and order views are hash-routed so they stay
   // static-safe on GitHub Pages (no SPA fallback needed for deep links).
-  const [hash, setHash] = useState(() => (typeof window === 'undefined' ? '' : window.location.hash));
+  const [hash, setHash] = useState(() => (typeof window === 'undefined' ? view : currentView()));
   useEffect(() => {
-    const onHashChange = () => setHash(window.location.hash);
+    const onHashChange = () => setHash(currentView());
+    // On a page with its own URL, "#section" links mean sections of the home page.
+    const onClick = (event: MouseEvent) => {
+      const href = (event.target as Element | null)?.closest?.('a[href^="#"]')?.getAttribute('href');
+      if (!href || !window.__VIEW__ || event.defaultPrevented) return;
+      if (href.length > 1 && !href.startsWith('#/') && document.getElementById(href.slice(1))) return;
+      event.preventDefault();
+      window.location.assign(`/${href}`);
+    };
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    document.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      document.removeEventListener('click', onClick);
+    };
   }, []);
   if (hash.startsWith('#/about')) {
     return (
@@ -256,7 +283,7 @@ function App() {
       </Suspense>
     );
   }
-  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')} ssrPath="/"><Router /></WouterRouter><Toaster /></TooltipProvider></QueryClientProvider>;
 }
 
 export default App;

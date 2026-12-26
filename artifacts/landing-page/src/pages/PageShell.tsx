@@ -25,11 +25,11 @@ export default function PageShell({ title, kicker, metaLine, children, width = '
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-8 px-5 lg:px-8">
-          <a href="#/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
+          <a href="/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
             <img src="/logo-240.webp" alt="3SVerse" width={789} height={240} className="h-7 w-auto" />
           </a>
           <a
-            href="#/"
+            href="/"
             data-testid="page-back"
             className="inline-flex items-center gap-2 rounded-xl border border-input px-3.5 py-2 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
           >
