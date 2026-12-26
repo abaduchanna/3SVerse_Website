@@ -35,7 +35,7 @@ export function modelBillingNote(model: ModelId, product?: Product): string {
       if (product && product.prices.monthly > 0) {
         return `per year · save ${annualSavingsPct(product)}% vs monthly`;
       }
-      return 'per year · save 44% vs monthly';
+      return 'per year';
     }
     case 'lifetime':
       return 'one-time payment · permanent use · 1 year of updates included';
@@ -193,6 +193,16 @@ export const SALE_CALENDAR: SaleEvent[] = [
   { code: 'CYBERMONDAY25', label: 'Cyber Monday Sale', pct: 25, startsAtUTC: '2027-11-28T06:00:00Z', endsAtUTC: '2027-12-01T06:00:00Z' },
   { code: 'CHRISTMAS27', label: 'Christmas Sale', pct: 20, startsAtUTC: '2027-12-15T06:00:00Z', endsAtUTC: '2027-12-27T06:00:00Z' },
 ];
+
+/** Last day of a sale as a US Central date, e.g. "December 26". The window end
+ *  is exclusive, so the last valid day is one minute before it. */
+export function saleEndLabel(sale: SaleEvent): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'America/Chicago',
+  }).format(Date.parse(sale.endsAtUTC) - 60_000);
+}
 
 /** The sale running RIGHT NOW (first calendar window containing `now`),
  *  or null between events. Windows never overlap by design. */
@@ -512,9 +522,9 @@ export function seatsAllowedForModel(model: ModelId): PcCount[] {
  *  vs the $119/$299 sale today, vs the $149/$450 list after it ends) — the
  *  “save X% vs monthly” line never lies on either side of Nov 1. */
 export function annualSavingsPct(product: Product): number {
-  const m = perPcPrice(product, 'monthly', 1);
+  const m = activeListPrice(product, 'monthly');
   if (m <= 0) return 0;
-  return Math.round((1 - product.prices.annual / (m * 12)) * 100);
+  return Math.round((1 - activeListPrice(product, 'annual') / (m * 12)) * 100);
 }
 
 /** Best annual savings across the catalog (the “save up to X%” copy). */
@@ -525,7 +535,9 @@ export function maxAnnualSavingsPct(): number {
 /** Lowest per-tool annual price in the catalog — anchors the "from $X/yr"
  *  copy (audit v7: "save up to 72%" floated without a number a dealer can
  *  see; annual has no launch variant, so this figure never changes Nov 1). */
-export const ANNUAL_FROM = Math.min(...PRODUCTS.map((p) => p.prices.annual));
+export function annualFrom(): number {
+  return Math.min(...PRODUCTS.map((p) => perPcPrice(p, 'annual', 1)));
+}
 
 /** Billing-model pills — notes computed from the catalog so the monthly
  *  price and the annual savings % update themselves when the launch window
@@ -534,8 +546,8 @@ export const MODELS: ModelOption[] = (() => {
   const perTool = PRODUCTS.find((p) => p.id === 'extractor')!;
   return [
     { id: 'trial', label: '7-Day Free Trial', note: 'Full features, 7 days, 1 PC — no card needed' },
-    { id: 'monthly', label: 'Monthly', note: `$${perPcPrice(perTool, 'monthly', 1)}/mo per tool — cancel anytime` },
-    { id: 'annual', label: 'Annual', note: `From $${ANNUAL_FROM}/yr per tool — save up to ${maxAnnualSavingsPct()}% vs monthly, every update included` },
+    { id: 'monthly', label: 'Monthly', note: `${formatUSD(perPcPrice(perTool, 'monthly', 1))}/mo per tool — cancel anytime` },
+    { id: 'annual', label: 'Annual', note: `From ${formatUSD(annualFrom())}/yr per tool — save up to ${maxAnnualSavingsPct()}% vs monthly, every update included` },
     { id: 'lifetime', label: 'Lifetime', note: 'Founding-customer launch price — pay once, runs forever. Includes 1 year of portal-change updates; after that an optional $199/yr update plan (your installed copy never stops working).' },
   ] as ModelOption[];
 })();
@@ -655,3 +667,9 @@ export const REVIEWS: DealerReview[] = [
     date: 'Sep 2026',
   },
 ];
+
+/** One delivery promise per payment method. Every page reads these two lines. */
+export const DELIVERY = {
+  instant: 'by email within minutes of a card or PayPal checkout',
+  invoice: 'within 2 business hours on business days (US Central), or first thing next morning for after-hours orders',
+} as const;

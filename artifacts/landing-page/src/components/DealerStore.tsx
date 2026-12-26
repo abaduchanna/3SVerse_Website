@@ -1,54 +1,42 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   BadgePercent,
   Check,
   Copy,
-  CreditCard,
   Download,
   FileText,
-  KeyRound,
   Loader2,
-  Lock,
   MailCheck,
   Minus,
-  MonitorSmartphone,
   Plus,
   Printer,
   ShieldCheck,
   ShoppingCart,
   Trash2,
-  Undo2,
 } from 'lucide-react';
 import {
-  ANNUAL_FROM,
   LAUNCH_OFFER,
   activeSale,
   MODELS,
   PAID_DOWNLOAD,
-  PC_MIN,
+  DELIVERY,
   PER_PC_NOTE,
   PRODUCTS,
   TRIAL_DOWNLOAD,
   TURNSTILE_SITE_KEY,
-  bundleLicenseNote,
   discountPercent,
   formatUSD,
   isRecurringModel,
   listPrice,
   lsCheckoutUrl,
-  maxAnnualSavingsPct,
   modelBillingNote,
-  modelPriceSuffix,
-  nextVolumeTier,
-  pcAllowedForModel,
   pcLabel,
-  perPcPrice,
   trialDownloadUrl,
   unitPrice,
-  volumeTier,
   type ModelId,
 } from '@/lib/catalog';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { PriceTag, SaleNote } from '@/components/PriceTag';
 import TrialGateModal from '@/components/TrialGateModal';
 import { savedTrialLead } from '@/lib/trialgate';
 import { buildOrderInvoice } from '@/lib/autoinvoice';
@@ -76,24 +64,13 @@ interface OrderResult {
   viaFallback: boolean;
 }
 
+const PAID_MODELS = MODELS.filter((m) => m.id !== 'trial');
+
 const inputClass =
   'w-full rounded-xl border border-border bg-foreground/[.04] px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-brand-cyan/60';
 
-function pill(active: boolean): string {
-  return [
-    'rounded-lg px-3 py-1.5 text-[13px] font-medium transition-all duration-200',
-    active
-      ? 'border bg-white text-[#0b0a10]'
-      : 'border border-input text-foreground hover:border-foreground/40 hover:text-foreground',
-  ].join(' ');
-}
-
 export default function DealerStore() {
-  const [selections, setSelections] = useState<Record<string, { model: ModelId; pcs: number }>>(
-    Object.fromEntries(
-      PRODUCTS.map((p) => [p.id, { model: 'lifetime' as ModelId, pcs: 1 }]),
-    ),
-  );
+  const [per, setPer] = useState<ModelId>('lifetime');
   const [lines, setLines] = useState<Line[]>([]);
   // Invoice-order click -> order form (cart) renders further down the page;
   // auto-scroll it into view so the customer sees the order happen (owner order 2026-10-05).
@@ -172,28 +149,8 @@ export default function DealerStore() {
     window.setTimeout(() => setPaidBusy(false), 1200);
   };
 
-  const setSelection = (productId: string, patch: Partial<{ model: ModelId; pcs: number }>) => {
-    setSelections((prev) => {
-      const next = { ...prev[productId], ...patch };
-      if (patch.model !== undefined && !pcAllowedForModel(next.model, next.pcs)) next.pcs = 1;
-      return { ...prev, [productId]: next };
-    });
-  };
-
-  const setPcs = (productId: string, pcs: number) => {
-    const sel = selections[productId];
-    const model = sel?.model ?? 'lifetime';
-    /* The Full Bundle covers two PCs, with all three tools on each PC. */
-    if (productId === 'bundle') {
-      setSelection(productId, { pcs: 1 });
-      return;
-    }
-    const clamped = Math.max(PC_MIN, Math.min(50, Math.round(Number.isFinite(pcs) ? pcs : 1)));
-    setSelection(productId, { pcs: model === 'trial' ? 1 : clamped });
-  };
-
   const addLine = (productId: string) => {
-    const sel = selections[productId];
+    const sel = { model: per, pcs: 1 };
     setLines((prev) => {
       const existing = prev.find(
         (l) => l.productId === productId && l.model === sel.model && l.pcs === sel.pcs,
@@ -235,7 +192,7 @@ export default function DealerStore() {
         } × ${l.qty} — ${formatUSD(unitPrice(product, l.model, l.pcs) * l.qty)}`;
       }),
       `Total: ${res.totalLabel}`,
-      res.savingsLabel ? `Launch offer: ${res.savingsLabel} saved vs list` : '',
+      res.savingsLabel ? `Sale discount: ${res.savingsLabel} off list` : '',
       `Name: ${form.name}`,
       `Email: ${form.email}`,
       form.company ? `Company: ${form.company}` : '',
@@ -378,7 +335,7 @@ export default function DealerStore() {
     // address instantly — a plain-text receipt/invoice built right here with
     // the live order details (no external mail service needed).
     const autoresponse =
-      `3S VERSE — ORDER RECEIVED (this is your receipt/invoice)\n\n` +
+      `3SVERSE — ORDER RECEIVED (this is your receipt/invoice)\n\n` +
       `Order reference: ${ref}\n` +
       `Invoice number: ${autoInvoice.invoiceNo}\n` +
       `Date: ${autoInvoice.date}\n` +
@@ -392,10 +349,10 @@ export default function DealerStore() {
       `delivered by email right after payment is confirmed.\n\n` +
       `By placing this order you accept our End-User License Agreement, ` +
       `Terms & Conditions and Refund Policy:\n` +
-      `  EULA:            https://3sverse.com/#/eula\n` +
-      `  Terms:           https://3sverse.com/#/terms\n` +
-      `  Privacy:         https://3sverse.com/#/privacy\n` +
-      `  Refund policy:   https://3sverse.com/#/refund\n\n` +
+      `  EULA:            https://3sverse.com/eula/\n` +
+      `  Terms:           https://3sverse.com/terms/\n` +
+      `  Privacy:         https://3sverse.com/privacy/\n` +
+      `  Refund policy:   https://3sverse.com/refund/\n\n` +
       `3SVerse · 3sverse.com · Connect@3SVerse.com`;
     const fields: Record<string, string> = {
       order_ref: ref,
@@ -484,123 +441,51 @@ export default function DealerStore() {
     }
   };
 
-  /* Deep-audit #1 (owner-approved copy, 2026-10-08): the per-tool lifetime
-     price for the unlimited-stores banner — $999 on BOTH sides of Nov 1,
-     computed from the catalog so it can never drift from the cards below. */
-  const toolLifetime = formatUSD(perPcPrice(PRODUCTS.find((p) => p.id === 'extractor')!, 'lifetime', 1));
-
   return (
-    <div id="store" className="mt-16 scroll-mt-24">
-      {/* The single strongest conversion message, stated in plain text at the
-          very top of the pricing section (owner: "pricing section ke top pe"). */}
-      <div data-testid="unlimited-stores-banner" className="mb-10 rounded-2xl border border-brand-cyan/25 bg-gradient-to-r from-[#6ee7ef]/[.08] via-transparent to-[#e44bd7]/[.07] px-6 py-5">
-        <p className="font-mono-tech text-[10px] uppercase tracking-[.22em] text-brand-cyan">One license, unlimited stores</p>
-        <p className="mt-2 text-[clamp(1.15rem,2vw,1.45rem)] font-light leading-snug text-foreground">
-          1 store? <span className="font-semibold text-brand-cyan">{toolLifetime}</span>. 50 stores?{' '}
-          <span className="font-semibold text-brand-cyan">{toolLifetime}</span>. 100+ stores?{' '}
-          <span className="font-semibold text-brand-cyan">{toolLifetime}</span>. One license covers every store you operate.
-        </p>
-      </div>
-      <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="mb-3 flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[.22em] text-brand-magenta">
-            <ShoppingCart className="h-3.5 w-3.5" /> Buy licenses — monthly, annual, or own it forever
+    <section id="store" className="sec">
+      <div className="wrap">
+        <header className="sec-head">
+          <div>
+            <p className="eb">Buy licenses: monthly, annual, or own it forever</p>
+            <h2 className="h2">
+              Dealer <span className="hl">license store</span>
+            </h2>
+          </div>
+          <p className="lead max-w-2xl">
+            One license covers every store you operate. Start with the free 7-day trial, then pick how
+            you want to pay. USD billing by card, PayPal or Wise.
           </p>
-          <h3 className="text-[clamp(1.7rem,2.6vw,2.5rem)] font-light leading-[1.08] tracking-[-0.02em] text-foreground">
-            Dealer license store
-          </h3>
-        </div>
-        <p className="max-w-md text-[14px] font-light leading-6 text-foreground/75">
-          {(() => {
-            const s = activeSale();
-            if (s) {
-              const endsDay = new Date(Date.parse(s.endsAtUTC) - 60_000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-              return (
-                <span className="text-brand-cyan">
-                  {s.label} — {s.pct}% off every plan, ends {endsDay} · applied automatically at checkout.{' '}
-                </span>
-              );
-            }
-            return LAUNCH_OFFER.active ? (
-              <span className="text-brand-cyan">{LAUNCH_OFFER.label} — {LAUNCH_OFFER.note} </span>
-            ) : null;
-          })()}
-          Start with the free 7-day trial. Then pay the way your cash flow likes — tap the billing pills on any card and the price switches instantly: <span className="text-foreground">monthly ${perPcPrice(PRODUCTS.find((p) => p.id === 'extractor')!, 'monthly', 1)} per tool · ${perPcPrice(PRODUCTS.find((p) => p.id === 'bundle')!, 'monthly', 1)} Full Bundle, cancel anytime</span>, <span className="text-foreground">annual from ${ANNUAL_FROM}/yr per tool — save up to {maxAnnualSavingsPct()}%</span>, or <span className="text-foreground">one-time lifetime</span>. Lifetime is founding-customer pricing: pay once, runs forever. USD billing — Wise or PayPal. Keys are delivered after payment confirmation.
-        </p>
-      </div>
-      <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 rounded-2xl border border-border bg-foreground/[.02] px-5 py-3.5 font-mono-tech text-[10px] uppercase tracking-[.16em] text-muted-foreground">
-        <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-brand-cyan" /> Secure SSL checkout</span>
-        <span className="flex items-center gap-2"><Undo2 className="h-3.5 w-3.5 text-brand-cyan" /> Free 7-day trial · no card</span>
-        <span className="flex items-center gap-2"><Lock className="h-3.5 w-3.5 text-brand-cyan" /> Machine-locked licenses</span>
-        <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand-cyan" /> PayPal protected</span>
-        <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand-cyan" /> Support on WhatsApp &amp; email</span>
-      </div>
+        </header>
+        <SaleNote className="mb-8" />
 
-      {/* Countdown strip REMOVED (owner 2026-10-08: "countdown hatao") — the
-          launch deadline stays visible as plain info in the intro line and the
-          pricing-table footnote, without ticking-timer pressure. */}
-      {/* audit v6 #2: one clean pricing table at the top — no cross-referencing */}
-      <div className="mb-8">
-        <PricingSummaryTable />
-      </div>
-      <p className="mb-8 -mt-4 max-w-3xl text-[12.5px] font-light leading-5.5 text-muted-foreground">
-        {PER_PC_NOTE}
-      </p>
-
-      {/* Paid-customer re-download — the order number is checked against
-          the license ledger, then the official portable executable downloads (the
-          license key unlocks it on this PC). */}
-      <div className="mb-10 rounded-2xl border border-border bg-foreground/[.02] p-5">
-        <p className="mb-1 flex items-center gap-2 text-[14px] font-medium text-foreground">
-          <KeyRound className="h-4 w-4 text-brand-cyan" /> Already purchased? Re-download your
-          software
-        </p>
-        <p className="mb-4 text-[13px] font-light leading-5 text-muted-foreground">
-          Enter the order number printed on your invoice — we verify it against your license before
-          the app downloads. It is the same official build every customer uses; your license
-          key unlocks it. Monthly and annual plans include updates while active; lifetime includes 1 year of updates.
-        </p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            className={inputClass + ' sm:max-w-[250px]'}
-            placeholder="Order number — 3SV-…"
-            value={paidRef}
-            onChange={(e) => {
-              setPaidRef(e.target.value);
-              setPaidError('');
-            }}
-          />
-          <select
-            className={inputClass + ' sm:max-w-[260px] [&>option]:bg-card'}
-            value={paidProduct}
-            onChange={(e) => setPaidProduct(e.target.value)}
-            aria-label="Product to download"
-          >
-            {PRODUCTS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={paidDownload}
-            disabled={paidBusy}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border bg-white px-4 py-3 text-[13.5px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {paidBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            {PAID_DOWNLOAD.label}
-          </button>
+        <div
+          className="toggle"
+          role="radiogroup"
+          aria-label="Billing"
+          style={{ '--k': PAID_MODELS.findIndex((m) => m.id === per) } as CSSProperties}
+        >
+          {PAID_MODELS.map((m, i) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={per === m.id}
+              tabIndex={per === m.id ? 0 : -1}
+              onClick={() => setPer(m.id)}
+              onKeyDown={(e) => {
+                const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+                if (!step) return;
+                e.preventDefault();
+                const next = (i + step + PAID_MODELS.length) % PAID_MODELS.length;
+                setPer(PAID_MODELS[next].id);
+                (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+              }}
+            >
+              {m.label}
+            </button>
+          ))}
+          <i />
         </div>
-        {paidError ? <p className="mt-2 text-[12.5px] text-amber-700 dark:text-amber-300">{paidError}</p> : null}
-        {!PAID_DOWNLOAD.gatewayUrl ? (
-          <p className="mt-2 text-[12px] text-muted-foreground">
-            Press the button and your email app opens the request to {PAID_DOWNLOAD.contactEmail}{' '}
-            — we verify your order number and reply with your download link within 2 business hours
-            on business days (US Central); after-hours orders go out first thing next morning.
-          </p>
-        ) : null}
-      </div>
 
       {result ? (
         <div className="rounded-3xl border border-brand-cyan/25 bg-card p-8 sm:p-10">
@@ -636,8 +521,7 @@ export default function DealerStore() {
             </li>
             <li className="flex gap-2.5">
               <span className="font-mono-tech text-brand-cyan">3.</span> Your license key(s) +
-              download links are delivered — within 2 business hours on business days (US Central),
-              first thing next morning for after-hours orders.
+              download links are delivered — {DELIVERY.invoice}.
             </li>
           </ol>
           <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-brand-cyan/20 bg-[#6ee7ef]/[.05] px-4 py-3">
@@ -685,7 +569,7 @@ export default function DealerStore() {
                 <button
                   type="button"
                   onClick={openInvoicePdf}
-                  className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-acc px-4 py-2.5 text-[13.5px] font-semibold text-accink transition-transform hover:scale-[1.02]"
                 >
                   <Printer className="h-4 w-4" /> Open PDF (new tab)
                 </button>
@@ -705,7 +589,7 @@ export default function DealerStore() {
           ) : null}
           {result.savingsLabel ? (
             <p className="mb-6 flex items-center gap-2 text-[13.5px] text-brand-cyan">
-              <BadgePercent className="h-4 w-4" /> Launch offer applied — you save{' '}
+              <BadgePercent className="h-4 w-4" /> Sale discount applied — you save{' '}
               {result.savingsLabel} vs list price.
             </p>
           ) : null}
@@ -725,7 +609,7 @@ export default function DealerStore() {
                       href={trialDownloadUrl(pid)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
+                      className="inline-flex items-center gap-2 rounded-xl bg-acc px-4 py-2.5 text-[13.5px] font-semibold text-accink transition-transform hover:scale-[1.02]"
                     >
                       <Download className="h-4 w-4" />
                       <span className="min-w-0">{product ? product.name : 'Tool'} — download</span>
@@ -748,55 +632,54 @@ export default function DealerStore() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="plans grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {PRODUCTS.map((product) => {
-            const sel = selections[product.id];
-            const price = unitPrice(product, sel.model, sel.pcs);
-            const list = listPrice(product, sel.model, sel.pcs);
-            const pct = discountPercent(product, sel.model, sel.pcs);
-            const tier = volumeTier(sel.pcs);
-            const nextTier = nextVolumeTier(sel.pcs);
+            const bundle = product.id === 'bundle';
+            const checkout = lsCheckoutUrl(product.id, per);
             return (
-              <div
-                key={product.id}
-                className={`relative flex flex-col rounded-3xl border bg-card p-6 ${product.id === 'bundle' ? 'border-brand-cyan/45 shadow-[0_0_0_1px_rgba(110,231,239,.18),0_20px_44px_-28px_rgba(110,231,239,.22)]' : 'border-border'}`}
-              >
-                {/* audit simplify (owner 2026-10-08): Full Bundle presented as
-                    the recommended option, matching the pricing page */}
-                {product.id === 'bundle' ? (
-                  <p data-testid="bundle-recommended" className="mb-2 inline-flex items-center gap-1.5 self-start rounded-md bg-brand-cyan/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.12em] text-brand-cyan">
-                    <MonitorSmartphone className="h-3 w-3" /> Recommended — best value
-                  </p>
-                ) : null}
-                <h4 className="text-[16.5px] font-medium leading-snug text-foreground">{product.name}</h4>
-                <p className="mt-1.5 text-[13px] font-light leading-5 text-muted-foreground">
-                  {product.tagline}
+              <article key={product.id} className={`plan${bundle ? ' best' : ''}`}>
+                {bundle ? <p className="badge">Recommended, best value</p> : null}
+                <h3 className="text-xl font-semibold">{product.name}</h3>
+                <p className="mt-1.5">{product.tagline}</p>
+                <div className="mt-6">
+                  <PriceTag product={product} model={per} />
+                </div>
+                <p className="mt-2 text-sm">
+                  {bundle ? 'All 3 tools on 2 Windows PCs' : '1 PC, unlimited stores'} ·{' '}
+                  {modelBillingNote(per, product)}
                 </p>
-                <ul className="mt-4 flex-1 space-y-2">
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  {checkout ? (
+                    <a
+                      href={checkout}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid={`buy-${product.id}`}
+                      aria-label={`Buy ${product.name} now`}
+                      className="btn btn-p !px-3"
+                    >
+                      <span>Buy now</span>
+                    </a>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => addLine(product.id)}
+                    data-testid={`invoice-${product.id}`}
+                    aria-label={`Order ${product.name} by invoice`}
+                    className="btn btn-s !px-3"
+                  >
+                    <span>Invoice order</span>
+                  </button>
+                </div>
+                <ul className="mt-6 grid gap-2.5">
                   {product.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2 text-[12.5px] font-light leading-5 text-foreground">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-cyan" />
-                      {feature}
+                    <li key={feature} className="flex gap-2.5 text-[.95rem]">
+                      <Check className="mt-1 size-4 shrink-0 text-acc" aria-hidden="true" />
+                      <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-5 space-y-3">
-                  {/* audit simplify (owner 2026-10-08): exactly 3 billing
-                      options on the cards — Monthly | Annual | Lifetime. The
-                      free trial leaves the pricing pills but stays one tap
-                      away via the link below. */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {MODELS.filter((m) => m.id !== 'trial').map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        className={pill(sel.model === m.id)}
-                        onClick={() => setSelection(product.id, { model: m.id })}
-                      >
-                        {m.label}
-                      </button>
-                    ))}
-                  </div>
+                <div className="mt-auto pt-6 text-sm">
                   <button
                     type="button"
                     data-testid={`trial-link-${product.id}`}
@@ -807,161 +690,16 @@ export default function DealerStore() {
                       }
                       setGateFor({ product: product.id, label: product.name });
                     }}
-                    className="text-[12px] font-medium text-brand-cyan transition-colors hover:text-foreground"
+                    className="lnk min-h-8 text-left"
                   >
-                    or start the free 7-day trial — no card
+                    <span>Start the free 7-day trial, no card</span>
                   </button>
-                  {product.id === 'bundle' ? (
-                  <div className="flex items-center gap-2">
-                    <span
-                      data-testid="pcs-value-bundle"
-                      className="text-[14px] font-medium text-foreground"
-                    >
-                      All 3 tools on 2 PCs
-                    </span>
-                  </div>
-                  ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-[14px] font-medium text-foreground">1 PC</span>
-                  </div>
-                  )}
-                  {product.id === 'bundle' ? (
-                    <p className="text-[12px] leading-4 text-muted-foreground">
-                      <span className="text-brand-cyan">Bundle deal</span> — {bundleLicenseNote()}.
-                    </p>
-                  ) : sel.model !== 'trial' ? (
-                    <p className="text-[12px] leading-4 text-muted-foreground">
-                      {tier.offPct > 0 ? (
-                        <span className="text-brand-cyan">{tier.label} included</span>
-                      ) : (
-                        '1 license · 1 PC · unlimited stores'
-                      )}
-                      {nextTier ? ` — ${nextTier.min - sel.pcs} more PC${nextTier.min - sel.pcs === 1 ? '' : 's'} → ${nextTier.offPct}% off per PC` : ''}
-                    </p>
-                  ) : null}
-                  {sel.model === 'trial' && trialDownloadUrl(product.id) ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (savedTrialLead()) {
-                          window.location.href = trialDownloadUrl(product.id);
-                          return;
-                        }
-                        setGateFor({ product: product.id, label: product.name });
-                      }}
-                      data-testid={`trial-download-${product.id}`}
-                      className="flex items-center gap-2 rounded-xl border border-brand-cyan/30 bg-[#6ee7ef]/[.06] px-4 py-2.5 text-[13px] font-medium text-brand-cyan transition-colors hover:border-brand-cyan/60"
-                    >
-                      <Download className="h-4 w-4 shrink-0" />
-                      <span className="min-w-0 flex-1">{TRIAL_DOWNLOAD.label}</span>
-                    </button>
-                  ) : null}
-                  {/* price + actions — buttons live on their OWN full-width row
-                      below the price (audit fix: inside xl:grid-cols-4 cards the
-                      old one-line price+buttons flex squeezed "Buy now" onto two
-                      lines and clipped "+ Add" past the card edge; a dedicated
-                      row with flex-1 + nowrap can never distort at any width) */}
-                  <div className="border-t border-border pt-4">
-                    <div className="min-w-0">
-                      {pct > 0 ? (
-                        /* audit v6 #3: the bundle's value is the 2-PC coverage, not a small −17% next to the tools' −23/−33/−41% —
-                           lead with the 2-PC story on the bundle card */
-                        product.id === 'bundle' ? (
-                          <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-md bg-[#6ee7ef]/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.12em] text-brand-cyan">
-                            <MonitorSmartphone className="h-3 w-3" /> 2 complete licenses — 2nd PC free
-                          </p>
-                        ) : (
-                          <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-md bg-[#6ee7ef]/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[.12em] text-brand-cyan">
-                            <BadgePercent className="h-3 w-3" /> {activeSale()?.label ?? LAUNCH_OFFER.label} −{pct}%
-                          </p>
-                        )
-                      ) : null}
-                      <p className="text-[26px] font-light leading-none text-foreground">
-                        {price === 0 ? 'Free' : formatUSD(price)}
-                        <span className="text-[14px] text-muted-foreground">{modelPriceSuffix(sel.model)}</span>
-                        {pct > 0 ? (
-                          <span className="ml-2 text-[14px] text-muted-foreground line-through">
-                            {formatUSD(list)}
-                          </span>
-                        ) : null}
-                      </p>
-                      <p className="mt-1 text-[12px] text-muted-foreground">
-                        {sel.model === 'trial'
-                          ? '7 days · 1 PC · no card needed'
-                          : product.id === 'bundle'
-                            ? `${bundleLicenseNote()} · ${modelBillingNote(sel.model, product)}`
-                            : `${formatUSD(perPcPrice(product, sel.model, sel.pcs))} · one PC · unlimited stores · ${modelBillingNote(sel.model, product)}`}
-                      </p>
-                    </div>
-                    {/* two SELF-EXPLANATORY paths (owner-audit: bare "+ Add" read
-                        as a cart button while it is really the manual invoice
-                        invoice order — renamed + hover titles + one-line hint so
-                        instant vs manual is obvious at a glance) */}
-                    {sel.model !== 'trial' ? (
-                      <>
-                        <div className="mt-3.5 flex items-stretch gap-2">
-                          {lsCheckoutUrl(product.id, sel.model) ? (
-                            <a
-                              href={lsCheckoutUrl(product.id, sel.model)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="Card, PayPal, Apple Pay, Google Pay — license key emailed automatically in minutes"
-                              className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
-                            >
-                              <CreditCard className="h-4 w-4 shrink-0" /> Buy now
-                            </a>
-                          ) : null}
-                          <button
-                            type="button"
-                            onClick={() => addLine(product.id)}
-                            title="Wise or PayPal — a short order form opens, invoice emailed, key delivered after payment clears"
-                            className="flex flex-1 items-center justify-center whitespace-nowrap rounded-xl border bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
-                          >
-                            Invoice order
-                          </button>
-                        </div>
-                        <p
-                          data-testid={`buy-hint-${product.id}`}
-                          className="pt-1.5 text-[11.5px] leading-4 text-muted-foreground"
-                        >
-                          Buy now = instant key (card/PayPal) · Invoice order = key after
-                          payment clears.
-                        </p>
-                      </>
-                    ) : null}
-                  </div>
-                  {/* trust row — right under the buy decision (audit: zero
-                      reassurance at the point of purchase kills conversion) */}
-                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-1 text-[12px] font-medium text-muted-foreground">
-                    <span className="flex items-center gap-1"><Lock className="h-3 w-3 text-brand-cyan" /> Secure payment</span>
-                    <span className="flex items-center gap-1"><Undo2 className="h-3 w-3 text-brand-cyan" /> Free 7-day trial first</span>
-                    <span className="flex items-center gap-1"><ShieldCheck className="h-3 w-3 text-brand-cyan" /> PayPal accepted</span>
-                  </div>
-                  {/* value line — audit: dealers compare daily costs, not
-                      sticker prices; anchor the price against the leakage */}
-                  {sel.model !== 'trial' && price > 0 ? (
-                    <p className="pt-0.5 text-[12px] font-light leading-5 text-muted-foreground" data-testid={`value-line-${product.id}`}>
-                      {sel.model === 'monthly'
-                        ? `≈ ${formatUSD(Math.max(1, Math.round(price / 30)))}/day — a fraction of one month’s missed rebates. Cancel anytime.`
-                        : sel.model === 'annual'
-                          ? `≈ ${formatUSD(Math.max(1, Math.round(price / 365)))}/day — billed once a year, every update included.`
-                          : 'One payment for permanent use, with 1 year of updates included; use the calculator above with your own estimates.'}
-                    </p>
-                  ) : null}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
       )}
-
-      {!result ? (
-        <p className="mt-5 text-[13px] font-light text-muted-foreground">
-          Each individual tool is one PC with unlimited stores. The Full Bundle already includes two complete PC licenses. Monthly plans cancel anytime; annual
-          is billed once a year; lifetime is a permanent-use option with 1 year of updates included. Need more PCs, or central
-          billing for a whole district? Message us for a quote and we will set it up.
-        </p>
-      ) : null}
 
       {!result && lines.length > 0 ? (
         <form
@@ -1109,12 +847,12 @@ export default function DealerStore() {
           <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
               <ShieldCheck className="h-4 w-4 text-brand-cyan" />
-              Licenses are machine-locked · keys delivered after payment confirmation
+              License key and download link arrive {DELIVERY.invoice}
             </p>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl border bg-white px-6 py-3 text-[15px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-acc px-6 py-3 text-[15px] font-semibold text-accink transition-transform hover:scale-[1.02] disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
               {submitting ? 'Placing order…' : `Place order — ${formatUSD(total)}`}
@@ -1122,6 +860,65 @@ export default function DealerStore() {
           </div>
         </form>
       ) : null}
+
+        <div className="mt-16">
+          <PricingSummaryTable />
+          <p className="mt-6 max-w-4xl text-sm text-mute">{PER_PC_NOTE}</p>
+        </div>
+
+        <form
+          className="redo"
+          onSubmit={(e) => {
+            e.preventDefault();
+            paidDownload();
+          }}
+        >
+          <div>
+            <h3 className="text-lg font-semibold">Already purchased? Re-download your software</h3>
+            <p className="mt-1.5 text-sm text-mute">
+              Enter the order number printed on your invoice. We check it against your license before
+              the app downloads. Monthly and annual plans include updates while active; lifetime
+              includes 1 year of updates.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1.5 text-sm font-medium">
+              Order number
+              <input
+                className="fld"
+                placeholder="3SV-…"
+                value={paidRef}
+                onChange={(e) => {
+                  setPaidRef(e.target.value);
+                  setPaidError('');
+                }}
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm font-medium">
+              Product
+              <select className="fld" value={paidProduct} onChange={(e) => setPaidProduct(e.target.value)}>
+                {PRODUCTS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" disabled={paidBusy} className="btn btn-p sm:col-span-2">
+              {paidBusy ? <Loader2 className="size-5 animate-spin" /> : <Download className="size-5" />}
+              <span>{PAID_DOWNLOAD.label}</span>
+            </button>
+            <p role="alert" className="text-sm text-sale sm:col-span-2">
+              {paidError}
+            </p>
+            {!PAID_DOWNLOAD.gatewayUrl ? (
+              <p className="text-sm text-mute sm:col-span-2">
+                The button opens your email app with the request to {PAID_DOWNLOAD.contactEmail}. We
+                verify the order and reply {DELIVERY.invoice}.
+              </p>
+            ) : null}
+          </div>
+        </form>
 
       <TrialGateModal
         open={gateFor !== null}
@@ -1131,6 +928,7 @@ export default function DealerStore() {
           if (gateFor) window.location.href = trialDownloadUrl(gateFor.product);
         }}
       />
-    </div>
+      </div>
+    </section>
   );
 }
