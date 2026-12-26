@@ -115,7 +115,7 @@ export default function FrontOffice() {
       <script type="application/ld+json">{JSON.stringify(FAQ_JSONLD)}</script>
 
       {/* Lede */}
-      <div className="mt-8 space-y-4 text-[15px] font-light leading-7 text-foreground/75">
+      <div className="mt-8 space-y-4 text-base leading-7 text-foreground/75">
         <p>
           The front office of a wireless dealership is where the money either moves or stalls:
           incentive reports pulled store by store, rebate claims filed IMEI by IMEI, device
@@ -135,13 +135,13 @@ export default function FrontOffice() {
       <div className="mt-8 flex flex-wrap gap-3">
         <a
           href="/download/"
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-cyan px-5 py-3 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90"
+          className="btn btn-p"
         >
           Start the free 7-day trial <ArrowRight className="h-4 w-4" />
         </a>
         <a
           href="/pricing/"
-          className="inline-flex items-center gap-2 rounded-xl border border-input px-5 py-3 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/40"
+          className="btn btn-s"
         >
           See pricing
         </a>
@@ -149,11 +149,11 @@ export default function FrontOffice() {
 
       {/* Suite overview — "VidaPay tools for wireless dealers" */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">The toolkit</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">The toolkit</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           VidaPay tools for wireless dealers
         </h2>
-        <p className="mt-4 max-w-2xl text-[15px] font-light leading-7 text-foreground/70">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/70">
           Three packaged tools cover the three portal jobs that eat the week. Buy them
           separately or as a Full Bundle — every plan starts with a free 7-day trial, no card
           needed.
@@ -162,11 +162,11 @@ export default function FrontOffice() {
           {TOOLS.map((tool) => (
             <div key={tool.name} className="h-full rounded-3xl border border-border bg-card p-7">
               <tool.icon className="h-5 w-5 text-brand-cyan" />
-              <h3 className="mt-4 text-[16px] font-medium leading-6 text-foreground">{tool.name}</h3>
-              <p className="mt-1.5 text-[13.5px] font-light leading-6 text-muted-foreground">{tool.tagline}</p>
+              <h3 className="mt-4 text-[16px] leading-6 text-foreground">{tool.name}</h3>
+              <p className="mt-1.5 text-[15px] leading-6 text-muted-foreground">{tool.tagline}</p>
               <ul className="mt-4 space-y-2">
                 {tool.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-[12.5px] font-light leading-5 text-muted-foreground">
+                  <li key={f} className="flex items-start gap-2 text-sm leading-6 text-muted-foreground">
                     <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-cyan" /> {f}
                   </li>
                 ))}
@@ -178,11 +178,11 @@ export default function FrontOffice() {
 
       {/* Incentive tracking — exact-phrase section */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">Incentives</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">Incentives</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Wireless dealer incentive tracking software
         </h2>
-        <div className="mt-6 space-y-4 text-[15px] font-light leading-7 text-foreground/75">
+        <div className="mt-6 space-y-4 text-base leading-7 text-foreground/75">
           <p>
             The <strong className="font-medium text-foreground">VidaPay Incentive Extractor</strong> is
             the incentive tracking half of the toolkit. It signs in to each store’s VidaPay
@@ -201,11 +201,11 @@ export default function FrontOffice() {
 
       {/* Multi-store reporting — exact-phrase section */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">Reporting</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">Reporting</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Multi-store wireless dealer reporting tools
         </h2>
-        <div className="mt-6 space-y-4 text-[15px] font-light leading-7 text-foreground/75">
+        <div className="mt-6 space-y-4 text-base leading-7 text-foreground/75">
           <p>
             Multi-store is the default across the toolkit, not a premium tier: per-store
             dashboards in one run, per-store ordering quantities in the ordering flow, and bulk
@@ -221,7 +221,7 @@ export default function FrontOffice() {
         </div>
         <div className="mt-6 flex gap-4 rounded-2xl border border-border bg-card p-6">
           <Boxes className="h-5 w-5 shrink-0 text-brand-cyan" />
-          <p className="text-[14px] font-light leading-7 text-foreground/75">
+          <p className="text-[15px] leading-7 text-foreground/75">
             Custom work starts from the same principle as the packaged tools: your data stays on
             your machines, the workflow is scoped around what your team already does, and the
             limits are stated before you pay.
@@ -231,13 +231,13 @@ export default function FrontOffice() {
 
       {/* Trust */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">Trust</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">Trust</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Automation that stays under your control
         </h2>
         <div className="mt-6 flex gap-4 rounded-2xl border border-border bg-card p-6">
           <LockKeyhole className="h-5 w-5 shrink-0 text-brand-cyan" />
-          <p className="text-[14px] font-light leading-7 text-foreground/75">
+          <p className="text-[15px] leading-7 text-foreground/75">
             Every tool runs on your own Windows PC under your own dealer login. Credentials stay
             on your machine, portal verification steps pause for your approval, licenses are
             machine-locked to the PCs you bought them for, and there is no 3SVerse server holding
@@ -248,17 +248,17 @@ export default function FrontOffice() {
 
       {/* FAQ */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">FAQ</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">FAQ</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Front office automation questions, answered
         </h2>
         <div className="mt-8 space-y-3">
           {FAQ_ITEMS.map((item) => (
             <details key={item.q} className="group rounded-2xl border border-border bg-card p-6">
-              <summary className="cursor-pointer list-none text-[15px] font-medium leading-6 text-foreground marker:hidden">
+              <summary className="cursor-pointer list-none text-base font-medium leading-6 text-foreground marker:hidden">
                 {item.q}
               </summary>
-              <p className="mt-3 text-[13.5px] font-light leading-6 text-muted-foreground">{item.a}</p>
+              <p className="mt-3 text-[15px] leading-6 text-muted-foreground">{item.a}</p>
             </details>
           ))}
         </div>
@@ -266,23 +266,23 @@ export default function FrontOffice() {
 
       {/* Closing CTA */}
       <section className="mt-16 rounded-3xl border border-border bg-card p-8">
-        <h2 className="text-[clamp(1.4rem,2.6vw,2rem)] font-light leading-[1.15] tracking-[-0.02em]">
+        <h2 className="text-[clamp(1.4rem,2.6vw,2rem)] leading-[1.15]">
           Hand your front office its hours back
         </h2>
-        <p className="mt-4 max-w-2xl text-[15px] font-light leading-7 text-foreground/75">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/75">
           Start with the free 7-day trial of any tool — the full software on 1 PC, no card
           required — and see a real run on your own store data within days.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a
             href="/download/"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-cyan px-5 py-3 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90"
+            className="btn btn-p"
           >
             Download the free trial <ArrowRight className="h-4 w-4" />
           </a>
           <a
             href="/pricing/"
-            className="inline-flex items-center gap-2 rounded-xl border border-input px-5 py-3 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/40"
+            className="btn btn-s"
           >
             Compare plans
           </a>

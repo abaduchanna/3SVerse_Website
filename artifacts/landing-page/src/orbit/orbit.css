@@ -192,3 +192,22 @@
 
 /* Visitors who ask their system for less motion get a still page. */
 @media (prefers-reduced-motion:reduce){.track,.v-1 .ring{animation:none}}
+
+/* Light theme. html.dark is the only switch; the values on .orbit above are the dark ones. */
+html:not(.dark) .orbit{--bestacc:#0c6f86;--qacc:#0c6f86;--bg:#fbfbfe;--ink:#12121c;--mute:#54556a;--line:#dcdce8;--panel:#fff;--soft:#f0f0f7;--acc:#0c6f86;--accink:#fff;--sale:#fde4f8;--saleink:#8f1179;--bad:#b4235f;--sh:0 40px 80px -48px #2a2a5a66;--line2:#b9bacb;--best:linear-gradient(160deg,#efe6ff,#dff5f8);--bestink:#12121c;--hl:#0c6f86;color-scheme:light}
+html:not(.dark) .v-1 .stage img{border-color:#cfcfe0;box-shadow:0 -30px 120px -50px #b57cf488,0 50px 90px -50px #2a2a5a88}
+/* The ring picture has a black glow. Inverting it and turning the hue back keeps the colours and makes the glow white. */
+html:not(.dark) .v-1 .ring{filter:invert(1) hue-rotate(180deg);opacity:.32}
+html:not(.dark) .stackcard{box-shadow:0 -12px 40px -30px #2a2a5a55}
+
+/* Theme button: both icons are in the HTML, CSS shows the right one, so prerendered pages match. */
+.themebtn{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:999px;color:var(--mute);cursor:pointer}
+.themebtn:hover{color:var(--ink);background:var(--soft)}
+
+/* Pages other than home. */
+.subpage h1,.subpage h2,.subpage h3{font-family:var(--fd),system-ui,sans-serif;font-weight:600;text-wrap:balance}
+.subpage h1{font-size:clamp(2.2rem,5vw,3.9rem);line-height:1.05;letter-spacing:-.04em}
+.subpage h2{letter-spacing:-.03em}
+
+/* Phones: logo, theme button, trial button and menu have to fit in one row. */
+@media (max-width:480px){.hdr .btn{min-height:2.75rem;padding-inline:.9rem;font-size:.88rem}.hdr img{height:1.6rem}}

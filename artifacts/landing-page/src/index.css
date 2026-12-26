@@ -68,7 +68,7 @@
 
 /* Shared theme config (fonts/radius/spacing) — theme-independent. */
 :root {
-  --app-font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: onest, ui-sans-serif, system-ui, sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: 'DM Mono', ui-monospace, monospace;
   --radius: .75rem;
@@ -82,23 +82,23 @@
    white (cyan #6ee7ef → #0c738d family for text/border usage). */
 :root {
   color-scheme: light;
-  --background: 250 40% 99%;
-  --foreground: 250 22% 11%;
-  --border: 250 18% 88%;
-  --input: 250 16% 78%;
+  --background: 240 60% 99%;
+  --foreground: 240 22% 9%;
+  --border: 240 21% 89%;
+  --input: 237 15% 76%;
   --ring: 192 84% 30%;
-  --card: 250 30% 97%;
-  --card-foreground: 250 22% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 22% 9%;
   --card-border: 250 18% 88%;
   --popover: 0 0% 100%;
-  --popover-foreground: 250 22% 11%;
+  --popover-foreground: 240 22% 9%;
   --popover-border: 250 16% 84%;
-  --primary: 192 84% 30%;
+  --primary: 191 84% 29%;
   --primary-foreground: 0 0% 100%;
   --secondary: 307 74% 38%;
   --secondary-foreground: 0 0% 100%;
-  --muted: 250 20% 94%;
-  --muted-foreground: 250 10% 38%;
+  --muted: 240 30% 95%;
+  --muted-foreground: 237 11% 37%;
   --accent: 250 24% 92%;
   --accent-foreground: 250 30% 16%;
   --destructive: 0 72% 42%;
@@ -126,23 +126,23 @@
    Surfaces are near-black (template look) tinted with the brand's base hue. */
 .dark {
   color-scheme: dark;
-  --background: 250 28% 3%;
-  --foreground: 49 39% 94%;
-  --border: 0 0% 100% / .08;
-  --input: 0 0% 100% / .12;
+  --background: 240 26% 4%;
+  --foreground: 240 38% 97%;
+  --border: 240 20% 17%;
+  --input: 240 16% 27%;
   --ring: 186 80% 66%;
-  --card: 250 20% 6%;
-  --card-foreground: 49 39% 94%;
+  --card: 240 22% 8%;
+  --card-foreground: 240 38% 97%;
   --card-border: 0 0% 100% / .08;
-  --popover: 250 22% 7%;
-  --popover-foreground: 49 39% 94%;
+  --popover: 240 22% 8%;
+  --popover-foreground: 240 38% 97%;
   --popover-border: 0 0% 100% / .1;
-  --primary: 186 80% 66%;
+  --primary: 184 80% 68%;
   --primary-foreground: 250 28% 5%;
   --secondary: 313 74% 60%;
   --secondary-foreground: 250 28% 5%;
-  --muted: 250 14% 12%;
-  --muted-foreground: 248 12% 64%;
+  --muted: 240 23% 12%;
+  --muted-foreground: 237 13% 71%;
   --accent: 313 74% 60%;
   --accent-foreground: 250 28% 5%;
   --destructive: 12 85% 62%;

@@ -39,11 +39,11 @@ export default function PricingSummaryTable() {
       <div className="relative overflow-x-auto">
         <table className="w-full text-left text-[13.5px] max-sm:block">
           <thead className="max-sm:hidden">
-            <tr className="border-b border-border font-mono-tech text-[10px] uppercase tracking-[.18em] text-muted-foreground">
-              <th className="px-5 py-3.5 font-normal">Tool</th>
-              <th className="px-5 py-3.5 font-normal">Monthly</th>
-              <th className="px-5 py-3.5 font-normal">Annual</th>
-              <th className="px-5 py-3.5 font-normal">Lifetime</th>
+            <tr className="border-b border-border text-sm text-muted-foreground">
+              <th className="px-5 py-3.5 font-semibold">Tool</th>
+              <th className="px-5 py-3.5 font-semibold">Monthly</th>
+              <th className="px-5 py-3.5 font-semibold">Annual</th>
+              <th className="px-5 py-3.5 font-semibold">Lifetime</th>
             </tr>
           </thead>
           <tbody className="max-sm:block">
@@ -65,11 +65,11 @@ export default function PricingSummaryTable() {
         </table>
       </div>
       {activeSale() ? (
-        <p className="border-t border-border px-5 py-3 text-[11.5px] font-light leading-5 text-brand-cyan">
+        <p className="border-t border-border px-5 py-3 text-sm leading-5 text-brand-cyan">
           {activeSale()!.label}: {activeSale()!.pct}% off is live now — sale prices are shown next to the regular price. The discount is applied automatically at checkout (code {activeSale()!.code}).
         </p>
       ) : null}
-      <p className="border-t border-border px-5 py-3 text-[11.5px] font-light leading-5 text-muted-foreground">
+      <p className="border-t border-border px-5 py-3 text-sm leading-5 text-muted-foreground">
         One row per product — the whole price picture in one glance. Annual = billed once a year, cancel before
         renewal, every update included while active. Lifetime = one-time payment, permanent use, 1 year of updates
         included.

@@ -510,17 +510,17 @@ export default function DealerStore() {
           <p className="mb-2 text-[13px] font-medium uppercase tracking-[.14em] text-muted-foreground">
             What happens next
           </p>
-          <ol className="mb-6 max-w-2xl space-y-2.5 text-[14px] font-light leading-6 text-foreground/75">
+          <ol className="mb-6 max-w-2xl space-y-2.5 text-[14px] leading-6 text-foreground/75">
             <li className="flex gap-2.5">
-              <span className="font-mono-tech text-brand-cyan">1.</span> Your invoice is ready right
+              <span className="font-semibold text-brand-cyan">1.</span> Your invoice is ready right
               here — download it or open the PDF version below (it is also emailed to you).
             </li>
             <li className="flex gap-2.5">
-              <span className="font-mono-tech text-brand-cyan">2.</span> You pay within the due
+              <span className="font-semibold text-brand-cyan">2.</span> You pay within the due
               window (Wise or PayPal) and share the payment receipt with us.
             </li>
             <li className="flex gap-2.5">
-              <span className="font-mono-tech text-brand-cyan">3.</span> Your license key(s) +
+              <span className="font-semibold text-brand-cyan">3.</span> Your license key(s) +
               download links are delivered — {DELIVERY.invoice}.
             </li>
           </ol>
@@ -560,7 +560,7 @@ export default function DealerStore() {
                   </span>
                 ) : null}
               </div>
-              <p className="mb-3 text-[13px] font-light text-foreground/75">
+              <p className="mb-3 text-[13px] text-foreground/75">
                 Amount due {result.totalLabel}
                 {invoice.validUntil ? ` · pay by ${formatDueLong(invoice.validUntil)}` : ''} — the
                 invoice auto-cancels if unpaid by then.
@@ -599,7 +599,7 @@ export default function DealerStore() {
               className="mb-6 rounded-xl border border-brand-cyan/30 bg-[#6ee7ef]/[.06] p-4"
             >
               <p className="text-[14px] font-medium text-foreground">Your order includes a free trial.</p>
-              <p className="mb-3 mt-1 text-[13px] font-light leading-5 text-foreground/75">{TRIAL_DOWNLOAD.note}</p>
+              <p className="mb-3 mt-1 text-[13px] leading-5 text-foreground/75">{TRIAL_DOWNLOAD.note}</p>
               <div className="flex flex-wrap gap-2.5">
                 {trialProductIds.map((pid) => {
                   const product = PRODUCTS.find((p) => p.id === pid);
@@ -771,7 +771,7 @@ export default function DealerStore() {
             ) : null}
             <div className="flex items-center justify-between px-1 pt-1">
               <span className="text-[14px] text-foreground/75">Total (USD)</span>
-              <span className="text-[20px] font-light text-foreground">{formatUSD(total)}</span>
+              <span className="text-[20px] text-foreground">{formatUSD(total)}</span>
             </div>
           </div>
 

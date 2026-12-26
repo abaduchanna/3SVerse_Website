@@ -56,22 +56,22 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
       className={`relative flex flex-col rounded-3xl border bg-card p-7 ${featured ? 'border-brand-cyan/70 shadow-[0_0_0_1px_rgba(110,231,239,.25),0_24px_48px_-24px_rgba(110,231,239,.18)]' : 'border-border'}`}
     >
       {featured && (
-        <div className="absolute -top-3 left-7 rounded-full border border-brand-cyan/60 bg-background px-3 py-1 font-mono-tech text-[9px] uppercase tracking-[.22em] text-brand-cyan">
+        <div className="absolute -top-3 left-7 rounded-full border border-brand-cyan/60 bg-background px-3 py-1 text-sm text-brand-cyan font-medium">
           Best value
         </div>
       )}
-      <h2 className="text-[19px] font-medium tracking-[-0.01em]">{product.name}</h2>
-      <p className="mt-1.5 min-h-[40px] text-[13.5px] font-light leading-6 text-foreground/75">{product.tagline}</p>
+      <h2 className="text-[19px]">{product.name}</h2>
+      <p className="mt-1.5 min-h-[40px] text-[15px] leading-6 text-foreground/75">{product.tagline}</p>
 
       <div className="mt-5 flex items-end gap-2.5">
-        <span className="text-[clamp(2rem,3.4vw,2.6rem)] font-light leading-none tracking-[-0.02em]">
+        <span className="text-[clamp(2rem,3.4vw,2.6rem)] leading-none tracking-[-0.02em]">
           {formatUSD(lifetime)}
         </span>
-        <span className="pb-0.5 text-[12px] font-light text-muted-foreground">
+        <span className="pb-0.5 text-sm text-muted-foreground">
           {isBundle ? 'one-time · covers 2 PCs' : 'one-time · one PC · unlimited stores'}
         </span>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-light text-muted-foreground">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
         {off > 0 ? (
           isBundle ? (
             /* audit v6 #3: lead with the 2-license value, not a small −17% */
@@ -103,10 +103,10 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
       </div>
 
       <div className="mt-6 border-t border-border pt-5">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.22em] text-muted-foreground">This plan includes</div>
+        <div className="text-sm text-muted-foreground font-medium">This plan includes</div>
         <ul className="mt-3 space-y-2.5">
           {product.features.map((f) => (
-            <li key={f} className="flex items-start gap-2.5 text-[13.5px] font-light leading-6 text-foreground/85">
+            <li key={f} className="flex items-start gap-2.5 text-[15px] leading-6 text-foreground/85">
               <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-brand-cyan" /> {f}
             </li>
           ))}
@@ -117,7 +117,7 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
         <a
           href="/download/"
           data-testid={`pricing-cta-${product.id}`}
-          className="group inline-flex items-center justify-center gap-2.5 rounded-xl border bg-white px-5 py-3 text-[14px] font-semibold tracking-tight text-[#0b0a10] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f7f3e8]"
+          className="btn btn-p"
         >
           Download the free trial <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </a>
@@ -125,11 +125,11 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
           href="/#store"
           data-testid={`pricing-buy-${product.id}`}
           aria-label={`Buy a license for ${product.name}`}
-          className="inline-flex items-center justify-center rounded-xl border border-input px-5 py-3 text-[14px] font-semibold tracking-tight text-foreground transition-colors hover:border-brand-cyan"
+          className="btn btn-s"
         >
           Buy a license
         </a>
-        <a href="/download/" className="text-center text-[12px] font-light text-muted-foreground transition-colors hover:text-brand-cyan">
+        <a href="/download/" className="text-center text-sm text-muted-foreground transition-colors hover:text-brand-cyan">
           .exe · no installation · no card
         </a>
       </div>
@@ -142,8 +142,8 @@ function Faq() {
   return (
     <div className="mt-24">
       <div className="mx-auto max-w-2xl text-center">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">Pricing FAQ</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">Pricing FAQ</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Frequently asked questions
         </h2>
       </div>
@@ -158,18 +158,18 @@ function Faq() {
                 aria-expanded={isOpen}
                 className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
               >
-                <span className="text-[15px] font-medium tracking-[-0.01em]">{item.q}</span>
+                <span className="text-base font-medium tracking-[-0.01em]">{item.q}</span>
                 <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
               </button>
               <div className={`grid transition-all duration-300 ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                 <div className="overflow-hidden">
-                  <p className="px-6 pb-5 text-[14px] font-light leading-7 text-foreground/75">{item.a}</p>
+                  <p className="px-6 pb-5 text-[15px] leading-7 text-foreground/75">{item.a}</p>
                 </div>
               </div>
             </div>
           );
         })}
-        <p className="pt-3 text-center text-[13.5px] font-light text-muted-foreground">
+        <p className="pt-3 text-center text-[15px] text-muted-foreground">
           Still have a question?{' '}
           <a className="text-brand-cyan hover:underline" href="mailto:Connect@3SVerse.com">Contact us</a> — we reply
           within one US Central business day.
@@ -188,7 +188,7 @@ export default function Pricing() {
       metaLine={<>Download and run &middot; free 7-day trial &middot; clear per-PC licensing</>}
       width="max-w-5xl"
     >
-      <div className="mt-8 space-y-4 text-[15px] font-light leading-7 text-foreground/75">
+      <div className="mt-8 space-y-4 text-base leading-7 text-foreground/75">
         <p>
           Every tool below is a Windows app you can <strong className="font-medium text-foreground">download and run immediately</strong> —
           no installation, no admin password, and no card for the full 7-day trial on one PC. Buy only after it works with your own
@@ -222,7 +222,7 @@ export default function Pricing() {
         ))}
       </div>
 
-      <p className="mt-6 text-center text-[12.5px] font-light leading-5 text-muted-foreground">
+      <p className="mt-6 text-center text-sm leading-6 text-muted-foreground">
         Prices are in USD. Monthly and annual renew as stated on your invoice and can be cancelled before the next
         renewal. Activated licenses are non-refundable. Lifetime is a one-time purchase with one year of updates;
         continued updates after that are optional at $199/year. The Full Bundle includes two complete bundle licenses:

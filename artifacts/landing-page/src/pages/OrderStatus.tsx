@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import PageShell from './PageShell';
 import { useParams, useSearch } from 'wouter';
 import { Check, Copy, Download, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { PAID_DOWNLOAD, formatUSD, PRODUCTS } from '@/lib/catalog';
@@ -158,26 +159,8 @@ export default function OrderStatus() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-background">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 lg:px-8">
-          <a href="/" className="text-[15px] font-semibold tracking-[.08em] text-foreground">
-            3S VERSE
-          </a>
-          <a
-            href="/#tools"
-            className="rounded-xl border border-input px-4 py-2 text-[13.5px] text-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
-          >
-            Dealer tools
-          </a>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-5 py-12 lg:px-8">
-        <h1 className="text-[clamp(1.8rem,3vw,2.6rem)] font-light tracking-[-0.02em] text-foreground">
-          Order status
-        </h1>
-        <p className="mt-2 text-[14px] font-light text-foreground/75">
+    <PageShell title="Order status" width="max-w-5xl">
+        <p className="mt-2 text-[15px] text-foreground/75">
           License keys appear here as soon as your payment is confirmed.
         </p>
 
@@ -187,13 +170,13 @@ export default function OrderStatus() {
           </div>
         ) : staticOrder ? (
           <div className="mt-8 rounded-3xl border border-emerald-400/25 bg-emerald-400/[.05] p-6 sm:p-8">
-            <p className="flex items-center gap-2 text-[13px] font-medium uppercase tracking-[.14em] text-emerald-700 dark:text-emerald-300">
+            <p className="flex items-center gap-2 text-[15px] font-medium uppercase tracking-[.14em] text-emerald-700 dark:text-emerald-300">
               <Lock className="h-4 w-4" /> Order verified — {staticOrder.ref}
             </p>
-            <h2 className="mt-3 text-[clamp(1.4rem,2.2vw,1.9rem)] font-light text-foreground">
+            <h2 className="mt-3 text-[clamp(1.4rem,2.2vw,1.9rem)] text-foreground">
               Your downloads
             </h2>
-            <p className="mt-2 max-w-2xl text-[13.5px] font-light leading-6 text-foreground/75">
+            <p className="mt-2 max-w-2xl text-[15px] leading-6 text-foreground/75">
               These buttons always serve the newest official build of each tool — when an
               update ships, come back to this page and re-download for free. Every build
               opens as a 7-day trial; the license key delivered with your invoice unlocks
@@ -207,7 +190,7 @@ export default function OrderStatus() {
                     key={`${pid}-${j}`}
                     href={d.url}
                     data-testid={`button-static-download-${pid}-${j}`}
-                    className="inline-flex items-center gap-2 rounded-xl border bg-white px-5 py-3 text-[14px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
+                    className="btn btn-p"
                   >
                     <Download className="h-4 w-4" /> {d.label} — {pname}
                   </a>
@@ -215,7 +198,7 @@ export default function OrderStatus() {
               })}
             </div>
             {!PAID_DOWNLOAD.gatewayUrl ? (
-              <p className="mt-4 rounded-xl border border-border bg-foreground/[.03] px-4 py-3 text-[13px] text-foreground/75">
+              <p className="mt-4 rounded-xl border border-border bg-foreground/[.03] px-4 py-3 text-[15px] text-foreground/75">
                 Your license key is being issued — email{' '}
                 <a className="text-brand-cyan" href={`mailto:${PAID_DOWNLOAD.contactEmail}`}>
                   {PAID_DOWNLOAD.contactEmail}
@@ -223,14 +206,14 @@ export default function OrderStatus() {
                 with your order reference and we send it right away.
               </p>
             ) : null}
-            <p className="mt-4 text-[12.5px] text-muted-foreground">
+            <p className="mt-4 text-sm text-muted-foreground">
               Bookmark this page (3sverse.com/order/{staticOrder.ref}) — it is
               your permanent re-download link.
             </p>
           </div>
         ) : error ? (
           <div className="mt-8">
-            <p className="rounded-xl border border-rose-400/25 bg-rose-400/[.06] px-4 py-3 text-[13.5px] text-rose-700 dark:text-rose-200">
+            <p className="rounded-xl border border-rose-400/25 bg-rose-400/[.06] px-4 py-3 text-[15px] text-rose-700 dark:text-rose-200">
               {error}
             </p>
             <form
@@ -259,7 +242,7 @@ export default function OrderStatus() {
               />
               <button
                 type="submit"
-                className="rounded-xl border bg-white px-6 py-3 text-[14.5px] font-semibold text-[#0b0a10] sm:col-span-2"
+                className="btn btn-p sm:col-span-2"
               >
                 Find my order
               </button>
@@ -270,8 +253,8 @@ export default function OrderStatus() {
             <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="font-mono-tech text-[13px] text-muted-foreground">{order.id}</p>
-                  <p className="mt-1 text-[13px] text-foreground/75">
+                  <p className="font-mono-tech text-[15px] text-muted-foreground">{order.id}</p>
+                  <p className="mt-1 text-[15px] text-foreground/75">
                     Placed {new Date(order.createdAt).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'short',
@@ -284,15 +267,15 @@ export default function OrderStatus() {
               </div>
 
               {order.status === 'REJECTED' && order.rejectionReason ? (
-                <p className="mt-4 rounded-xl border border-rose-400/25 bg-rose-400/[.06] px-4 py-3 text-[13.5px] text-rose-700 dark:text-rose-200">
+                <p className="mt-4 rounded-xl border border-rose-400/25 bg-rose-400/[.06] px-4 py-3 text-[15px] text-rose-700 dark:text-rose-200">
                   {order.rejectionReason}
                 </p>
               ) : null}
 
               <div className="mt-6 overflow-x-auto">
-                <table className="w-full min-w-[560px] text-left text-[13.5px]">
+                <table className="w-full min-w-[560px] text-left text-[15px]">
                   <thead>
-                    <tr className="text-[12px] uppercase tracking-[.14em] text-muted-foreground">
+                    <tr className="text-sm uppercase tracking-[.14em] text-muted-foreground">
                       <th className="py-2 pr-4 font-medium">Product</th>
                       <th className="py-2 pr-4 font-medium">Model</th>
                       <th className="py-2 pr-4 font-medium">PCs</th>
@@ -312,7 +295,7 @@ export default function OrderStatus() {
                         <td className="py-3">
                           {item.licenseKey ? (
                             <span className="inline-flex items-center gap-2">
-                              <code className="font-mono-tech text-[12.5px] text-brand-cyan">
+                              <code className="font-mono-tech text-sm text-brand-cyan">
                                 {item.licenseKey}
                               </code>
                               {order.status === 'APPROVED' && item.hasKey ? (
@@ -341,17 +324,17 @@ export default function OrderStatus() {
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-                <span className="text-[13.5px] text-foreground/75">Total</span>
-                <span className="text-[20px] font-light text-foreground">{formatUSD(order.total)}</span>
+                <span className="text-[15px] text-foreground/75">Total</span>
+                <span className="text-[20px] text-foreground">{formatUSD(order.total)}</span>
               </div>
 
               {order.status === 'APPROVED' &&
               order.items.some((it) => it.downloadUrl) ? (
                 <div className="mt-6 rounded-2xl border border-emerald-400/20 bg-emerald-400/[.04] p-5">
-                  <p className="text-[15px] font-semibold text-foreground">
+                  <p className="text-base font-semibold text-foreground">
                     Your downloads
                   </p>
-                  <p className="mt-1 text-[13px] text-foreground/75">
+                  <p className="mt-1 text-[15px] text-foreground/75">
                     These buttons always serve the newest build — when a tool
                     is updated, re-download here for free. Same file for
                     monthly, annual and lifetime plans; your license key
@@ -370,7 +353,7 @@ export default function OrderStatus() {
                           key={index}
                           href={it.downloadUrl}
                           data-testid={`button-download-${index}`}
-                          className="inline-flex items-center gap-2 rounded-xl border bg-white px-5 py-3 text-[14px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
+                          className="btn btn-p"
                         >
                           <Download className="h-4 w-4" />
                           {it.productName} — latest build (.exe)
@@ -381,21 +364,21 @@ export default function OrderStatus() {
               ) : order.status === 'APPROVED' && order.downloadUrl ? (
                 <a
                   href={order.downloadUrl}
-                  className="mt-6 inline-flex items-center gap-2 rounded-xl border bg-white px-6 py-3 text-[15px] font-semibold text-[#0b0a10] transition-transform hover:scale-[1.02]"
+                  className="btn btn-p mt-6"
                 >
                   <Download className="h-4 w-4" /> Download your software
                 </a>
               ) : null}
 
               {order.status === 'PENDING' ? (
-                <p className="mt-6 rounded-xl border border-amber-400/20 bg-amber-400/[.06] px-4 py-3 text-[13.5px] text-amber-800/90 dark:text-amber-100/90">
+                <p className="mt-6 rounded-xl border border-amber-400/20 bg-amber-400/[.06] px-4 py-3 text-[15px] text-amber-800/90 dark:text-amber-100/90">
                   Payment instructions were included in your order confirmation. As soon as your
                   payment is confirmed, your license keys and download link appear on this page.
                 </p>
               ) : null}
             </div>
 
-            <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+            <p className="flex items-center gap-2 text-[15px] text-muted-foreground">
               <ShieldCheck className="h-4 w-4 text-brand-cyan" />
               Every license is machine-locked to the PC it is activated on.
               <a
@@ -407,7 +390,6 @@ export default function OrderStatus() {
             </p>
           </div>
         ) : null}
-      </main>
-    </div>
+    </PageShell>
   );
 }

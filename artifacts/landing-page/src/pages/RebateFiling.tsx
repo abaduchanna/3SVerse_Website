@@ -139,7 +139,7 @@ export default function RebateFiling() {
       <script type="application/ld+json">{JSON.stringify(APP_JSONLD)}</script>
 
       {/* Lede */}
-      <div className="mt-8 space-y-4 text-[15px] font-light leading-7 text-foreground/75">
+      <div className="mt-8 space-y-4 text-base leading-7 text-foreground/75">
         <p>
           Filing rebate claims on VidaPay is precise, repetitive work: for every IMEI you open
           the appeal form on the Activations &amp; Commissions page, type the same fields again,
@@ -158,13 +158,13 @@ export default function RebateFiling() {
       <div className="mt-8 flex flex-wrap gap-3">
         <a
           href="/download/"
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-cyan px-5 py-3 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90"
+          className="btn btn-p"
         >
           Start the free 7-day trial <ArrowRight className="h-4 w-4" />
         </a>
         <a
           href="/pricing/"
-          className="inline-flex items-center gap-2 rounded-xl border border-input px-5 py-3 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/40"
+          className="btn btn-s"
         >
           See pricing
         </a>
@@ -172,28 +172,28 @@ export default function RebateFiling() {
 
       {/* How-to — the exact manual workflow, so dealers searching for it get the real answer */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">The manual workflow</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">The manual workflow</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           How to file rebates on VidaPay
         </h2>
-        <p className="mt-4 max-w-2xl text-[15px] font-light leading-7 text-foreground/70">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/70">
           This is the process, step by step, exactly as the portal works today — the same
           sequence the tool automates on your behalf.
         </p>
         <ol className="mt-8 space-y-4">
           {HOW_TO_STEPS.map((step, i) => (
             <li key={step.name} className="flex gap-4 rounded-2xl border border-border bg-card p-5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-brand-cyan/40 font-mono-tech text-[11px] text-brand-cyan">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-brand-cyan/40 font-mono-tech text-sm text-brand-cyan">
                 {i + 1}
               </span>
               <div>
-                <h3 className="text-[15px] font-medium leading-6 text-foreground">{step.name}</h3>
-                <p className="mt-1.5 text-[13.5px] font-light leading-6 text-muted-foreground">{step.text}</p>
+                <h3 className="text-[15px] leading-6 text-foreground">{step.name}</h3>
+                <p className="mt-1.5 text-[15px] leading-6 text-muted-foreground">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
-        <p className="mt-6 max-w-2xl text-[13.5px] font-light leading-6 text-muted-foreground">
+        <p className="mt-6 max-w-2xl text-[15px] leading-6 text-muted-foreground">
           Multiply that by dozens of IMEIs per store per week and the case for automation writes
           itself. The tool below runs this exact sequence for you — nothing about the claim
           changes, only who does the typing.
@@ -202,16 +202,16 @@ export default function RebateFiling() {
 
       {/* Automation mapping */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">The automation</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">The automation</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           What the rebate filing automation does for you
         </h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {AUTOMATION_POINTS.map((point) => (
             <div key={point.title} className="h-full rounded-3xl border border-border bg-card p-7">
               <point.icon className="h-5 w-5 text-brand-cyan" />
-              <h3 className="mt-4 text-[16px] font-medium leading-6 text-foreground">{point.title}</h3>
-              <p className="mt-2.5 text-[13.5px] font-light leading-6 text-muted-foreground">{point.body}</p>
+              <h3 className="mt-4 text-[16px] leading-6 text-foreground">{point.title}</h3>
+              <p className="mt-2.5 text-[15px] leading-6 text-muted-foreground">{point.body}</p>
             </div>
           ))}
         </div>
@@ -219,11 +219,11 @@ export default function RebateFiling() {
 
       {/* Multi-store */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">Multi-store</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">Multi-store</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Built for multi-store dealerships
         </h2>
-        <div className="mt-6 space-y-4 text-[15px] font-light leading-7 text-foreground/75">
+        <div className="mt-6 space-y-4 text-base leading-7 text-foreground/75">
           <p>
             All three 3SVerse tools were born inside a real multi-store wireless operation, so
             multi-store is the default, not an add-on: each store signs in with its own dealer
@@ -240,13 +240,13 @@ export default function RebateFiling() {
 
       {/* Security posture */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">Trust</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">Trust</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Automation that stays user-controlled
         </h2>
         <div className="mt-6 flex gap-4 rounded-2xl border border-border bg-card p-6">
           <LockKeyhole className="h-5 w-5 shrink-0 text-brand-cyan" />
-          <p className="text-[14px] font-light leading-7 text-foreground/75">
+          <p className="text-[15px] leading-7 text-foreground/75">
             The tool runs on your own Windows PC under your own dealer login. Portal security
             checks — Cloudflare/reCAPTCHA, 2FA, verification steps — are completed by you and the
             tool pauses for your approval where the portal requires it. Nothing bypasses you, no
@@ -256,7 +256,7 @@ export default function RebateFiling() {
         </div>
         <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
           {FEATURES.map((f) => (
-            <li key={f} className="flex items-start gap-2.5 text-[14px] font-light leading-6 text-foreground/85">
+            <li key={f} className="flex items-start gap-2.5 text-[15px] leading-6 text-foreground/85">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-cyan" /> {f}
             </li>
           ))}
@@ -265,17 +265,17 @@ export default function RebateFiling() {
 
       {/* FAQ */}
       <section className="mt-16">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">FAQ</div>
-        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <div className="text-sm text-brand-cyan font-medium">FAQ</div>
+        <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Rebate filing questions, answered
         </h2>
         <div className="mt-8 space-y-3">
           {FAQ_ITEMS.map((item) => (
             <details key={item.q} className="group rounded-2xl border border-border bg-card p-6">
-              <summary className="cursor-pointer list-none text-[15px] font-medium leading-6 text-foreground marker:hidden">
+              <summary className="cursor-pointer list-none text-base font-medium leading-6 text-foreground marker:hidden">
                 {item.q}
               </summary>
-              <p className="mt-3 text-[13.5px] font-light leading-6 text-muted-foreground">{item.a}</p>
+              <p className="mt-3 text-[15px] leading-6 text-muted-foreground">{item.a}</p>
             </details>
           ))}
         </div>
@@ -283,23 +283,23 @@ export default function RebateFiling() {
 
       {/* Closing CTA */}
       <section className="mt-16 rounded-3xl border border-border bg-card p-8">
-        <h2 className="text-[clamp(1.4rem,2.6vw,2rem)] font-light leading-[1.15] tracking-[-0.02em]">
+        <h2 className="text-[clamp(1.4rem,2.6vw,2rem)] leading-[1.15]">
           See the filing run on your own store data
         </h2>
-        <p className="mt-4 max-w-2xl text-[15px] font-light leading-7 text-foreground/75">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/75">
           The 7-day trial is the full software on 1 PC — no card, no feature gates. Load your
           own claim sheet, watch the first store file, and decide from there.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a
             href="/download/"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-cyan px-5 py-3 text-[13.5px] font-medium text-background transition-opacity hover:opacity-90"
+            className="btn btn-p"
           >
             Download the free trial <ArrowRight className="h-4 w-4" />
           </a>
           <a
             href="/pricing/"
-            className="inline-flex items-center gap-2 rounded-xl border border-input px-5 py-3 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/40"
+            className="btn btn-s"
           >
             Compare plans
           </a>

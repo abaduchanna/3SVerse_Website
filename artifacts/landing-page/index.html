@@ -8,7 +8,7 @@
     <meta name="keywords" content="3SVerse, 3SVerse, 3sverse.com, VidaPay, VidaPay tools, VidaPay automation, VidaPay rebate filing, VidaPay rebate claims, VidaPay incentive extractor, VidaPay incentive dashboard extractor, VidaPay device ordering, device ordering tool, rebate, rebates, spiffs, claims, claim filing, incentive, incentives, Total Wireless, Total Wireless dealer tools, Total Wireless dealer software, Tcetra, Tcetra dashboard, wireless dealer software, wireless dealer POS tools, prepaid wireless dealer solutions, inventory, inventory audit, inventory aging, dashboard, dashboards, operations dashboard, store operations, retail operations, retail store back office, multi-store operations, MVNO dealer tools" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://3sverse.com/" />
-    <meta name="theme-color" content="#060509" />
+    <meta name="theme-color" content="#07070c" />
     <script>
       /* Theme boot — runs BEFORE first paint so the stored light/dark choice
          never flashes. Default: dark. Persisted in localStorage['3sv-theme']. */
@@ -21,10 +21,10 @@
         var el = document.documentElement;
         el.classList.toggle('dark', t === 'dark');
         el.style.colorScheme = t;
-        el.style.setProperty('--boot-splash-bg', t === 'dark' ? '#060509' : '#fcfbfe');
+        el.style.setProperty('--boot-splash-bg', t === 'dark' ? '#07070c' : '#fbfbfe');
         el.style.setProperty('--boot-splash-fg', t === 'dark' ? 'rgba(242,240,250,.55)' : 'rgba(26,24,37,.6)');
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', t === 'dark' ? '#060509' : '#fcfbfe');
+        if (meta) meta.setAttribute('content', t === 'dark' ? '#07070c' : '#fbfbfe');
       })();
     </script>
 
@@ -688,7 +688,7 @@
       <!-- instant boot splash (pure inline CSS, replaced by React on mount).
            Same behaviour/timing as before: shown the moment HTML paints, no
            minimum duration, 1.4s pulse loop, removed when React mounts. -->
-      <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--boot-splash-bg,#060509);overflow:hidden;">
+      <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--boot-splash-bg,#07070c);overflow:hidden;">
         <div style="display:flex;flex-direction:column;align-items:center;gap:22px;font-family:'Montserrat',system-ui,sans-serif;">
           <img src="/logo-240.webp" alt="3SVerse" width="240" height="57" decoding="async" fetchpriority="high" style="width:min(56vw,220px);height:auto;display:block;animation:pf-pulse 1.4s ease-in-out infinite;" />
           <span style="display:block;width:84px;height:3px;border-radius:3px;background:rgba(127,127,150,.22);overflow:hidden;">

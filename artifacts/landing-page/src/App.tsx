@@ -111,7 +111,7 @@ function Home() {
     return () => { document.removeEventListener('click', onClick); };
   }, []);
   return (
-    <div className="v-1 orbit dark">
+    <div className="v-1 orbit">
       <Header />
       <OrbitHome reviews={<Reviews />} contact={<Contact />} />
       <Footer />
@@ -151,6 +151,15 @@ function App({ view = '' }: { view?: string }) {
     };
     // On a page with its own URL, "#section" links mean sections of the home page.
     const onClick = (event: MouseEvent) => {
+      // From a "#/" page such as /#/order, "/#section" only changes the hash: show home at that section.
+      const section = (event.target as Element | null)?.closest?.('a[href^="/#"]')?.getAttribute('href')?.slice(1);
+      if (section && !section.startsWith('#/') && !window.__VIEW__ && window.location.hash.startsWith('#/') && !event.defaultPrevented) {
+        event.preventDefault();
+        window.__SECTION__ = section;
+        window.history.pushState(null, '', '/');
+        setHash('');
+        return;
+      }
       const href = (event.target as Element | null)?.closest?.('a[href^="#"]')?.getAttribute('href');
       if (!href || !window.__VIEW__ || event.defaultPrevented) return;
       if (href.length > 1 && !href.startsWith('#/') && document.getElementById(href.slice(1))) return;
@@ -167,7 +176,7 @@ function App({ view = '' }: { view?: string }) {
   if (hash.startsWith('#/about')) {
     return (
       <Suspense fallback={
-        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
           Loading…
         </div>
       }>
@@ -178,7 +187,7 @@ function App({ view = '' }: { view?: string }) {
   if (hash.startsWith('#/pricing')) {
     return (
       <Suspense fallback={
-        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
           Loading…
         </div>
       }>
@@ -189,7 +198,7 @@ function App({ view = '' }: { view?: string }) {
   if (hash.startsWith('#/rebate-filing')) {
     return (
       <Suspense fallback={
-        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
           Loading…
         </div>
       }>
@@ -200,7 +209,7 @@ function App({ view = '' }: { view?: string }) {
   if (hash.startsWith('#/front-office')) {
     return (
       <Suspense fallback={
-        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
           Loading…
         </div>
       }>
@@ -212,7 +221,7 @@ function App({ view = '' }: { view?: string }) {
   if (legalMatch) {
     return (
       <Suspense fallback={
-        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
           Loading…
         </div>
       }>
@@ -223,7 +232,7 @@ function App({ view = '' }: { view?: string }) {
   if (hash.startsWith('#/download')) {
     return (
       <Suspense fallback={
-        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
           Loading…
         </div>
       }>
@@ -239,7 +248,7 @@ function App({ view = '' }: { view?: string }) {
     if (hash.startsWith('#/demo')) {
       return (
         <Suspense fallback={
-          <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+          <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
             Loading…
           </div>
         }>
@@ -255,7 +264,7 @@ function App({ view = '' }: { view?: string }) {
       const watchSlug = hash.replace('#/watch/', '').replace(/\/+$/, '');
       return (
         <Suspense fallback={
-          <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+          <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
             Loading…
           </div>
         }>
@@ -266,7 +275,7 @@ function App({ view = '' }: { view?: string }) {
   if (hash.startsWith('#/order')) {
     return (
       <Suspense fallback={
-        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
           Loading…
         </div>
       }>
@@ -280,7 +289,7 @@ function App({ view = '' }: { view?: string }) {
   if (hash.startsWith('#/invoice')) {
     return (
       <Suspense fallback={
-        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+        <div className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">
           Loading…
         </div>
       }>

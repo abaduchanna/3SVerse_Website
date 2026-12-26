@@ -34,11 +34,11 @@ export default function WatchPage({ slug }: { slug: string }) {
           />
         </div>
       </div>
-      <p className="mt-3 font-mono-tech text-[10px] uppercase tracking-[.22em] text-muted-foreground">
+      <p className="mt-3 text-sm text-muted-foreground font-medium">
         Runtime {demo.dur}
       </p>
 
-      <p className="mt-4 max-w-2xl text-[15px] font-light leading-7 text-foreground/75">
+      <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/75">
         {demo.blurb} This is the same software the free 7-day trial installs —
         nothing to sign up for to watch.
       </p>
@@ -47,14 +47,14 @@ export default function WatchPage({ slug }: { slug: string }) {
         <a
           href="/download/"
           data-testid="watch-cta-download"
-          className="inline-flex items-center gap-2 rounded-xl bg-foreground px-5 py-3 text-[13.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
+          className="btn btn-p"
         >
           <Download className="h-4 w-4" /> Download the free trial
         </a>
         <a
           href="/demo/"
           data-testid="watch-all-demos"
-          className="inline-flex items-center gap-2 rounded-xl border border-input px-5 py-3 text-[13.5px] font-medium text-foreground transition-colors hover:border-brand-cyan/60 hover:text-brand-cyan"
+          className="btn btn-s"
         >
           All demos <ArrowRight className="h-4 w-4" />
         </a>
@@ -63,13 +63,13 @@ export default function WatchPage({ slug }: { slug: string }) {
           target="_blank"
           rel="noopener noreferrer"
           data-testid="watch-cta-youtube"
-          className="inline-flex items-center gap-2 px-2 py-3 text-[13.5px] font-medium text-foreground/85 transition-colors hover:text-brand-cyan"
+          className="inline-flex items-center gap-2 px-2 py-3 text-[15px] font-medium text-foreground/85 transition-colors hover:text-brand-cyan"
         >
           <Youtube className="h-4 w-4" /> Watch on YouTube — @3SVerse
         </a>
       </div>
 
-      <p className="mt-10 text-[12.5px] font-light leading-5 text-muted-foreground">
+      <p className="mt-10 text-sm leading-6 text-muted-foreground">
         3S Verse is an independent software provider and is not affiliated with,
         endorsed by, or sponsored by VidaPay, T-CETRA, Total Wireless, or their
         parent companies.

@@ -85,10 +85,10 @@ export default function TrialGateModal({ open, productName, onClose, onUnlocked 
       <div className="w-full max-w-md rounded-3xl border border-border bg-card p-7 shadow-[0_40px_120px_rgba(0,0,0,.5)]">
         <div className="mb-1 flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono-tech text-[10px] uppercase tracking-[.22em] text-brand-cyan">
+            <p className="text-sm font-semibold text-brand-cyan">
               Instant access · no card needed
             </p>
-            <h3 className="mt-2 text-[19px] font-medium leading-snug tracking-[-0.01em] text-foreground">
+            <h3 className="mt-1.5 text-[21px] font-semibold leading-snug tracking-[-0.02em] text-foreground">
               Where should we send your download?
             </h3>
           </div>
@@ -102,7 +102,7 @@ export default function TrialGateModal({ open, productName, onClose, onUnlocked 
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-2 text-[13.5px] font-light leading-6 text-foreground/75">
+        <p className="mt-2 text-[15px] leading-6 text-foreground/75">
           Tell us who is downloading the <span className="font-medium text-foreground">{productName}</span>{' '}
           app and the download starts immediately — no installation, with the full software and
           free 7-day trial built in.
@@ -163,7 +163,7 @@ export default function TrialGateModal({ open, productName, onClose, onUnlocked 
               className="hidden"
             />
             {error ? (
-              <p className="rounded-xl border border-red-400/30 bg-red-400/[.07] px-4 py-3 text-[13px] leading-5 text-red-200" data-testid="trial-gate-error">
+              <p className="rounded-xl border border-red-400/30 bg-red-400/[.07] px-4 py-3 text-[13px] leading-5 text-red-700 dark:text-red-200" data-testid="trial-gate-error">
                 {error}
               </p>
             ) : null}
@@ -171,7 +171,7 @@ export default function TrialGateModal({ open, productName, onClose, onUnlocked 
               type="submit"
               disabled={busy}
               data-testid="trial-gate-submit"
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl border bg-white px-6 py-3.5 text-[14.5px] font-semibold text-[#0b0a10] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-primary px-6 py-3 text-[15px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? (
                 <>
@@ -183,10 +183,10 @@ export default function TrialGateModal({ open, productName, onClose, onUnlocked 
                 </>
               )}
             </button>
-            <p className="flex items-start gap-2 text-[11.5px] font-light leading-4 text-muted-foreground">
+            <p className="flex items-start gap-2 text-sm leading-5 text-muted-foreground">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-cyan" />
-              We only use this to send your license and support — no spam, ever
-              (see the <a href="/privacy/" className="underline decoration-foreground/30 underline-offset-2 hover:text-foreground">privacy policy</a>).
+              <span>We only use this to send your license and support — no spam, ever
+              (see the <a href="/privacy/" className="underline decoration-foreground/30 underline-offset-2 hover:text-foreground">privacy policy</a>).</span>
             </p>
           </form>
         )}

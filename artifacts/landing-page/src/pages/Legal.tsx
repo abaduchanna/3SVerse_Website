@@ -6,7 +6,8 @@
  */
 import { DELIVERY } from '@/lib/catalog';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import PageShell from './PageShell';
 
 export type LegalKind = 'privacy' | 'terms' | 'refund' | 'eula' | 'security';
 
@@ -24,8 +25,8 @@ const META: Record<LegalKind, { title: string; kicker: string }> = {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="text-[20px] font-medium tracking-[-0.01em] text-foreground">{title}</h2>
-      <div className="mt-3 space-y-3 text-[14.5px] font-light leading-7 text-foreground/75">{children}</div>
+      <h2 className="text-[20px] text-foreground">{title}</h2>
+      <div className="mt-3 space-y-3 text-[15px] leading-7 text-foreground/75">{children}</div>
     </section>
   );
 }
@@ -219,7 +220,7 @@ function TermsTabs({ initialTab }: { initialTab: TermsTab }) {
 
   return (
     <>
-      <p className="mt-6 text-[15px] font-light leading-7 text-foreground/75">
+      <p className="mt-6 text-base leading-7 text-foreground/75">
         Everything that governs doing business with 3SVerse — the rules, your privacy, and your responsibilities
         as a user — in three short documents, written in plain English and kept in sync with how the products
         actually work.
@@ -428,33 +429,11 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
   }, [kind, meta.title]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <a href="#main" className="sr-only rounded-lg bg-white px-4 py-3 text-[#0b0a10] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
-        Skip to content
-      </a>
-      <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-8 px-5 lg:px-8">
-          <a href="/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
-            <img src="/logo-240.webp" alt="3SVerse" width={789} height={240} className="h-7 w-auto" />
-          </a>
-          <a
-            href="/"
-            data-testid="legal-back"
-            className="inline-flex items-center gap-2 rounded-xl border border-input px-3.5 py-2 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to site
-          </a>
-        </div>
-      </header>
-
-      <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-5 pb-24 pt-14">
-        <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">{meta.kicker}</div>
-        <h1 className="mt-4 text-[clamp(2rem,4.5vw,3.2rem)] font-light leading-[1.08] tracking-[-0.02em]">
-          {meta.title}
-        </h1>
-        <p className="mt-4 font-mono-tech text-[10px] uppercase tracking-[.2em] text-muted-foreground">
-          Last updated {UPDATED} · Questions: <a className="normal-case text-brand-cyan hover:underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-        </p>
+    <PageShell
+      title={meta.title}
+      kicker={meta.kicker}
+      metaLine={<>Last updated {UPDATED} · Questions: <a className="text-acc hover:underline" href={`mailto:${EMAIL}`}>{EMAIL}</a></>}
+    >
 
         {(kind === 'terms' || kind === 'privacy') && (
           <TermsTabs initialTab={kind === 'privacy' ? 'privacy' : 'terms'} />
@@ -463,7 +442,7 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
         {kind === 'eula' && <Eula />}
         {kind === 'security' && <Security />}
 
-        <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-7 font-mono-tech text-[10px] uppercase tracking-[.18em] text-muted-foreground">
+        <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-7 text-sm text-muted-foreground font-medium">
           <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-brand-cyan" /> 3SVerse — operator-built software</span>
           <a href="/download/" className="transition-colors hover:text-foreground">Download</a>
           <a href="/security/" className="transition-colors hover:text-foreground">Security</a>
@@ -472,12 +451,11 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
           <a href="/refund/" className="transition-colors hover:text-foreground">Refund</a>
           <a href="/eula/" className="transition-colors hover:text-foreground">EULA</a>
         </div>
-        <p className="mt-8 text-[12.5px] font-light leading-5 text-muted-foreground">
+        <p className="mt-8 text-sm leading-6 text-muted-foreground">
           3SVerse is an independent software provider and is not affiliated with, endorsed by, or sponsored by
           VidaPay, T-CETRA, Total Wireless, or their parent companies. Product names and trademarks belong to
           their respective owners.
         </p>
-      </main>
-    </div>
+    </PageShell>
   );
 }

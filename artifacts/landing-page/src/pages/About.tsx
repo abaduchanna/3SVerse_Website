@@ -30,9 +30,9 @@ const VALUES: Array<{ title: string; body: string }> = [
 function SectionHead({ kicker, title, lede }: { kicker: string; title: string; lede: string }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">{kicker}</div>
-      <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">{title}</h2>
-      <p className="mt-4 text-[15px] font-light leading-7 text-foreground/75">{lede}</p>
+      <div className="text-sm text-brand-cyan font-medium">{kicker}</div>
+      <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">{title}</h2>
+      <p className="mt-4 text-base leading-7 text-foreground/75">{lede}</p>
     </div>
   );
 }
@@ -45,7 +45,7 @@ export default function About() {
       metaLine={<>Operator-built software &middot; Questions: <a className="normal-case text-brand-cyan hover:underline" href="mailto:Connect@3SVerse.com">Connect@3SVerse.com</a></>}
     >
       {/* Mission lede — template's hero paragraph slot */}
-      <div className="mt-8 space-y-4 text-[15px] font-light leading-7 text-foreground/75">
+      <div className="mt-8 space-y-4 text-base leading-7 text-foreground/75">
         <p>
           3SVerse exists because wireless retail runs on hours nobody budgets for: pulling incentive data store
           by store, retyping IMEIs into Excel, filing rebates one claim at a time. We build the software we wished
@@ -63,14 +63,14 @@ export default function About() {
         <a
           href="#tools"
           data-testid="about-cta-tools"
-          className="group inline-flex items-center justify-center gap-2.5 rounded-xl border bg-white px-6 py-3.5 text-[15px] font-semibold tracking-tight text-[#0b0a10] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f7f3e8]"
+          className="btn btn-p"
         >
           Explore the dealer tools <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </a>
         <a
           href="/pricing/"
           data-testid="about-cta-pricing"
-          className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-input px-6 py-3.5 text-[15px] font-medium text-foreground transition-colors hover:border-brand-cyan/70 hover:text-brand-cyan"
+          className="btn btn-s"
         >
           See pricing
         </a>
@@ -86,8 +86,8 @@ export default function About() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {VALUES.map((v) => (
             <div key={v.title} className="rounded-3xl border border-border bg-card p-7" data-testid={`about-value-${v.title.toLowerCase()}`}>
-              <div className="font-mono-tech text-[11px] uppercase tracking-[.24em] text-brand-cyan">{v.title}</div>
-              <p className="mt-3 text-[14px] font-light leading-6 text-foreground/75">{v.body}</p>
+              <div className="text-sm text-brand-cyan font-medium">{v.title}</div>
+              <p className="mt-3 text-[15px] leading-6 text-foreground/75">{v.body}</p>
             </div>
           ))}
         </div>
@@ -109,15 +109,15 @@ export default function About() {
               className="group rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/60"
             >
               <div className="flex items-start justify-between gap-3">
-                <h3 className="text-[17px] font-medium tracking-[-0.01em]">{p.name}</h3>
+                <h3 className="text-[17px]">{p.name}</h3>
                 <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-cyan" />
               </div>
-              <p className="mt-2 text-[13.5px] font-light leading-6 text-foreground/75">{p.tagline}</p>
+              <p className="mt-2 text-[15px] leading-6 text-foreground/75">{p.tagline}</p>
             </a>
           ))}
           <div className="rounded-3xl border border-dashed border-input bg-foreground/[.015] p-7 sm:col-span-2">
-            <h3 className="text-[17px] font-medium tracking-[-0.01em]">Custom dealership automation</h3>
-            <p className="mt-2 text-[13.5px] font-light leading-6 text-foreground/75">
+            <h3 className="text-[17px]">Custom dealership automation</h3>
+            <p className="mt-2 text-[15px] leading-6 text-foreground/75">
               Websites, internal dashboards, portal automations and data pipelines — scoped individually and
               delivered to the same standard. If your store does it manually every week,{' '}
               <a className="text-brand-cyan hover:underline" href="mailto:Connect@3SVerse.com">tell us about it</a>.
@@ -128,10 +128,10 @@ export default function About() {
 
       {/* Closing CTA — template's "Join our team" slot */}
       <div className="mt-24 rounded-3xl border border-border bg-gradient-to-br from-card via-card to-card p-8 sm:p-12">
-        <h2 className="text-[clamp(1.6rem,3vw,2.4rem)] font-light leading-[1.12] tracking-[-0.02em]">
+        <h2 className="text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.12]">
           Built by operators, priced for dealers.
         </h2>
-        <p className="mt-4 max-w-2xl text-[15px] font-light leading-7 text-foreground/75">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/75">
           Every license starts the same way: download the tool, run it on your own dealership data for seven days,
           and decide with your own numbers. No demos gated behind calls, no card for the trial — the software has
           to earn the key.
@@ -140,13 +140,13 @@ export default function About() {
           <a
             href="/download/"
             data-testid="about-cta-download"
-            className="group inline-flex items-center justify-center gap-2.5 rounded-xl border bg-white px-6 py-3.5 text-[15px] font-semibold tracking-tight text-[#0b0a10] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f7f3e8]"
+            className="btn btn-p"
           >
             Start with a free trial <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
           </a>
           <a
             href="/terms/"
-            className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-input px-6 py-3.5 text-[15px] font-medium text-foreground transition-colors hover:border-brand-cyan/70 hover:text-brand-cyan"
+            className="btn btn-s"
           >
             Read the terms
           </a>

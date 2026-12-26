@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu, Moon, Sun } from 'lucide-react';
 import { WHATSAPP_NUMBER, YOUTUBE_URL } from '@/lib/catalog';
 
 export const LINKEDIN_URL = 'https://www.linkedin.com/company/3sverse';
@@ -14,6 +14,17 @@ const NAV = [
   ['FAQ', '/#faq'],
   ['Contact', '/#contact'],
 ] as const;
+
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle('dark');
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#07070c' : '#fbfbfe');
+  try {
+    localStorage.setItem('3sv-theme', dark ? 'dark' : 'light');
+  } catch {
+    // Storage is blocked: the choice lasts for this page only.
+  }
+}
 
 export function Header() {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -47,6 +58,10 @@ export function Header() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <button type="button" className="themebtn" onClick={toggleTheme} aria-label="Switch between light and dark theme" title="Light / dark theme" data-testid="theme-toggle">
+              <Sun className="hidden size-5 dark:block" aria-hidden="true" />
+              <Moon className="size-5 dark:hidden" aria-hidden="true" />
+            </button>
             <a href="/download/" className="btn btn-p"><span>Free 7-day trial</span></a>
             <details
               ref={menu}
