@@ -143,7 +143,12 @@ function App({ view = '' }: { view?: string }) {
   // static-safe on GitHub Pages (no SPA fallback needed for deep links).
   const [hash, setHash] = useState(() => (typeof window === 'undefined' ? view : currentView()));
   useEffect(() => {
-    const onHashChange = () => setHash(currentView());
+    const onHashChange = () => {
+      const next = window.location.hash;
+      // A link to a section of the page on screen (such as "Skip to content") does not change the page.
+      if (next && !next.startsWith('#/') && document.getElementById(next.slice(1))) return;
+      setHash(currentView());
+    };
     // On a page with its own URL, "#section" links mean sections of the home page.
     const onClick = (event: MouseEvent) => {
       const href = (event.target as Element | null)?.closest?.('a[href^="#"]')?.getAttribute('href');

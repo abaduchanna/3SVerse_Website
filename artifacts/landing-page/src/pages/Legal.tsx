@@ -4,6 +4,7 @@
  * products actually work (local-first tools, GitHub-hosted license
  * ledger, FormSubmit-based forms) — no invented legal-entity details.
  */
+import { DELIVERY } from '@/lib/catalog';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 
@@ -99,8 +100,7 @@ function Terms() {
         <p>
           Place an order in the store and an invoice opens in your browser instantly (PDF-ready, emailed to you).
           Pay by card or PayPal at checkout, or use Wise as an invoice customer. Once payment is confirmed, license keys plus download links
-          arrive by email — within 2 business hours on business days (US Central); orders paid after hours ship
-          first thing the next morning. Every plan includes every update while it is active;
+          arrive {DELIVERY.instant}. For invoice orders they arrive {DELIVERY.invoice}. Every plan includes every update while it is active;
           lifetime (perpetual) includes 1 year of updates, then an optional $199/yr update plan — the installed
           build keeps working either way.
         </p>
