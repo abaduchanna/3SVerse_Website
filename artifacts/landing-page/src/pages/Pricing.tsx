@@ -121,6 +121,14 @@ function PlanCard({ product, featured }: { product: Product; featured?: boolean 
         >
           Download the free trial <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
         </a>
+        <a
+          href="/#store"
+          data-testid={`pricing-buy-${product.id}`}
+          aria-label={`Buy a license for ${product.name}`}
+          className="inline-flex items-center justify-center rounded-xl border border-input px-5 py-3 text-[14px] font-semibold tracking-tight text-foreground transition-colors hover:border-brand-cyan"
+        >
+          Buy a license
+        </a>
         <a href="/download/" className="text-center text-[12px] font-light text-muted-foreground transition-colors hover:text-brand-cyan">
           .exe · no installation · no card
         </a>

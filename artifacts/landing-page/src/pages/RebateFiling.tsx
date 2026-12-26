@@ -228,12 +228,12 @@ export default function RebateFiling() {
             All three 3SVerse tools were born inside a real multi-store wireless operation, so
             multi-store is the default, not an add-on: each store signs in with its own dealer
             login, claims are filed across every branch in bulk, and the status record is kept
-            per claim so follow-up never depends on somebody\u2019s memory or a loose notebook.
+            per claim so follow-up never depends on somebody’s memory or a loose notebook.
           </p>
           <p>
             One PC can run every store you operate — most single-PC dealers need exactly one
-            license. Extra licenses are only for extra workstations, and volume discounts apply
-            automatically from the second PC.
+            license. Extra licenses are only for extra workstations. Running 10 or more PCs?
+            Message us for district pricing.
           </p>
         </div>
       </section>

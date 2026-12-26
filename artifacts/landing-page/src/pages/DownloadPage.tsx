@@ -107,6 +107,9 @@ export default function DownloadPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <a href="#main" className="sr-only rounded-lg bg-white px-4 py-3 text-[#0b0a10] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
+        Skip to content
+      </a>
       <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-8 px-5 lg:px-8">
           <a href="/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
@@ -122,7 +125,7 @@ export default function DownloadPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-5 pb-24 pt-14">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-5 pb-24 pt-14">
         <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">
           One build each — free 7-day trial, license key unlocks full
         </div>
@@ -141,6 +144,23 @@ export default function DownloadPage() {
           <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#c7ef70]" /> No credit card · download, run, done</span>
           <span className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-brand-cyan" /> Always the latest version — automatically</span>
           <span className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-brand-cyan" /> Your license is protected — it&apos;s yours</span>
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-border bg-card p-5 text-[14px] leading-6 sm:hidden" data-testid="phone-send-link">
+          <p>These are Windows apps. Send this page to yourself and open it on your PC.</p>
+          <button
+            type="button"
+            onClick={() => {
+              const url = 'https://3sverse.com/download/';
+              const mail = () => window.location.assign(`mailto:?subject=${encodeURIComponent('3SVerse VidaPay tools')}&body=${encodeURIComponent(url)}`);
+              if (!navigator.share) return mail();
+              // Closing the share sheet is not an error; anything else falls back to email.
+              navigator.share({ title: '3SVerse VidaPay tools', url }).catch((e: Error) => { if (e.name !== 'AbortError') mail(); });
+            }}
+            className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-white px-5 font-semibold text-[#0b0a10]"
+          >
+            Send me the link
+          </button>
         </div>
 
         {metaFailed && (

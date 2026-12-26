@@ -429,6 +429,9 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <a href="#main" className="sr-only rounded-lg bg-white px-4 py-3 text-[#0b0a10] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
+        Skip to content
+      </a>
       <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-8 px-5 lg:px-8">
           <a href="/" aria-label="3SVerse — home" className="flex items-center gap-2.5">
@@ -444,7 +447,7 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-5 pb-24 pt-14">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-3xl px-5 pb-24 pt-14">
         <div className="font-mono-tech text-[10px] uppercase tracking-[.3em] text-brand-cyan">{meta.kicker}</div>
         <h1 className="mt-4 text-[clamp(2rem,4.5vw,3.2rem)] font-light leading-[1.08] tracking-[-0.02em]">
           {meta.title}

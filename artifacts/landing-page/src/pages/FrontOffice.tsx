@@ -121,7 +121,7 @@ export default function FrontOffice() {
           incentive reports pulled store by store, rebate claims filed IMEI by IMEI, device
           orders placed under the right store login, and the reporting that tells you what any
           location actually did this week. Most dealerships run all of it by hand — which means
-          hours of portal work, retyped values, and follow-up that lives in somebody\u2019s notes.
+          hours of portal work, retyped values, and follow-up that lives in somebody’s notes.
         </p>
         <p>
           <strong className="font-medium text-foreground">3SVerse is front office automation for
@@ -185,8 +185,8 @@ export default function FrontOffice() {
         <div className="mt-6 space-y-4 text-[15px] font-light leading-7 text-foreground/75">
           <p>
             The <strong className="font-medium text-foreground">VidaPay Incentive Extractor</strong> is
-            the incentive tracking half of the toolkit. It signs in to each store\u2019s VidaPay
-            dashboard in one run — under that store\u2019s own dealer login — and pulls selected
+            the incentive tracking half of the toolkit. It signs in to each store’s VidaPay
+            dashboard in one run — under that store’s own dealer login — and pulls selected
             activation and incentive details down to the IMEI level into one organized Excel
             workbook.
           </p>
@@ -211,7 +211,7 @@ export default function FrontOffice() {
             dashboards in one run, per-store ordering quantities in the ordering flow, and bulk
             claim filing across every branch in the filing tool. The output of each run is an
             Excel workbook you keep — so your reporting lives in your own files, not inside a
-            vendor\u2019s web app.
+            vendor’s web app.
           </p>
           <p>
             Need reporting beyond the three packaged tools? 3SVerse scopes custom operations
