@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { Star } from 'lucide-react';
 import TurnstileWidget from '@/components/TurnstileWidget';
-import { PAID_DOWNLOAD, REVIEWS, TURNSTILE_SITE_KEY } from '@/lib/catalog';
+import { PAID_DOWNLOAD, REVIEWS, TURNSTILE_SITE_KEY, type DealerReview } from '@/lib/catalog';
 
 const CONTACT_EMAIL = 'Connect@3SVerse.com';
 const LABEL = 'grid gap-1.5 text-sm font-medium';
@@ -11,7 +12,24 @@ const REVIEW_TOOLS = [
   'VidaPay Full Bundle',
 ];
 
-@@QUOTE@@
+function ReviewQuote({ review }: { review: DealerReview }) {
+  return (
+    <figure data-testid={`review-${review.initials}`} className="flex h-full flex-col justify-between rounded-2xl border border-line bg-panel p-7">
+      <div>
+        <div className="flex gap-1 text-acc" role="img" aria-label={`${review.stars} out of 5 stars`}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Star key={n} aria-hidden="true" className={`size-4 ${n <= review.stars ? 'fill-current' : 'opacity-25'}`} />
+          ))}
+        </div>
+        <blockquote className="mt-5 text-lg">“{review.quote}”</blockquote>
+      </div>
+      <figcaption className="mt-7 border-t border-line pt-5">
+        <span className="font-semibold">{review.name}</span>
+        <span className="mt-1 block text-sm text-mute">{review.org} · {review.date}</span>
+      </figcaption>
+    </figure>
+  );
+}
 
 export default function Reviews() {
   const [formOpen, setFormOpen] = useState(false);
