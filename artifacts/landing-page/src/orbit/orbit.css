@@ -1,6 +1,7 @@
 /* Orbit design system: component classes compiled from the approved design. */
 @font-face{font-family:sora;src:url(./fonts/sora.woff2)format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:onest;src:url(./fonts/onest.woff2)format("woff2");font-weight:100 900;font-display:swap}
+.orbit{--fd:"sora";--f:"onest";--bestacc:#6ee7ef;--qacc:#6ee7ef;--bg:#07070c;--ink:#f4f4fa;--mute:#acadbf;--line:#24243380;--panel:#101019;--soft:#181826;--acc:#6ee7ef;--accink:#04181a;--sale:#3a1238;--saleink:#ff9df0;--bad:#ff7ab8;--r:16px;--sh:0 40px 80px -40px #000;--line2:#3a3a50;--best:linear-gradient(160deg,#1b1440,#0d2430);--bestink:#fff;--hl:#6ee7ef;color-scheme:dark;background:var(--bg);color:var(--ink);font-family:var(--f),system-ui,sans-serif;line-height:1.6;overflow-x:clip}
 @layer components{.wrap{width:min(100% - 2.5rem,76rem);margin-inline:auto}
 .wrap.max-w-4xl{width:min(100% - 2.5rem,56rem)}
 .wrap.max-w-3xl{width:min(100% - 2.5rem,48rem)}

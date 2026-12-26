@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Star } from 'lucide-react';
-import TurnstileWidget from '@/components/TurnstileWidget';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 import { PAID_DOWNLOAD, REVIEWS, TURNSTILE_SITE_KEY, type DealerReview } from '@/lib/catalog';
 
 const CONTACT_EMAIL = 'Connect@3SVerse.com';

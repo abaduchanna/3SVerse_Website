@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import TurnstileWidget from '@/components/TurnstileWidget';
+import { TurnstileWidget } from '@/components/TurnstileWidget';
 import { PAID_DOWNLOAD, TURNSTILE_SITE_KEY } from '@/lib/catalog';
 import { SocialLinks } from './Chrome';
 

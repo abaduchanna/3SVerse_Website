@@ -2,11 +2,24 @@
    no render-blocking Google Fonts requests. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './orbit/orbit.css';
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Orbit home page tokens; values are set on .orbit in orbit/orbit.css. */
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-soft: var(--soft);
+  --color-acc: var(--acc);
+  --color-accink: var(--accink);
+  --color-sale: var(--sale);
+  --color-saleink: var(--saleink);
+  --color-bad: var(--bad);
   /* Brand accent ramp — adaptive triplets (pale neon values in dark mode,
      darkened for contrast on white in light mode). Utilities:
      text-brand-cyan / border-brand-magenta / bg-brand-lime … */
