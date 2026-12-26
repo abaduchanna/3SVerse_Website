@@ -270,7 +270,7 @@ export default function DownloadPage() {
                   Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app
                   might put your PC at risk.
                 </p>
-                <p className="mt-1.5 text-[11.5px] leading-4 text-[#8a8a8a]">Publisher: Unknown publisher</p>
+                <p className="mt-1.5 text-[11.5px] leading-4 text-[#b0b0b0]">Publisher: Unknown publisher</p>
               </div>
             </div>
             <div className="flex items-center justify-between border-t border-[#ececec] px-4 py-3">

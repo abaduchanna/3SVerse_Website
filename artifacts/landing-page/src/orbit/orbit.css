@@ -189,3 +189,6 @@
 .v-1 .stage{perspective:1600px;margin-top:4.5rem}
 .v-1 .stage img{border:1px solid #37374d;border-radius:18px;box-shadow:0 -30px 120px -40px #b57cf4aa,0 60px 120px -40px #000}
 @keyframes mq{to{transform:translate(-100%)}}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Visitors who ask their system for less motion get a still page. */
+@media (prefers-reduced-motion:reduce){.track,.v-1 .ring{animation:none}}
