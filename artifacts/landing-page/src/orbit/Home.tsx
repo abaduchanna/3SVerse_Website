@@ -65,9 +65,9 @@ function Hero() {
 }
 
 const DEMO_CARDS = [
-  { id: 'vwU8vkcCQWs', to: '/watch/rebate-filing/', title: 'VidaPay Rebate Filing: full walkthrough', time: '19:11', text: 'Pull claims, file them, and track the money, step by step.' },
-  { id: 'Eij45OnT-lw', to: '/watch/incentive-extractor/', title: 'VidaPay Incentive Extractor: portal to Excel', time: '7:49', text: 'Incentive data pulled from the VidaPay portal into a clean spreadsheet.' },
-  { id: 'OTAQNsOqnuA', to: '/watch/device-ordering/', title: 'VidaPay Device Ordering: Excel to portal', time: '6:09', text: 'Handset orders placed for every store from an Excel inventory sheet.' },
+  { id: '0QHZuXLBk74', to: '/watch/rebate-filing/', title: 'VidaPay Rebate Filing: 27 claims in about 18 minutes', time: '1:03', text: 'Put your claims in one Excel sheet and press Start Filing. In this recording the app filed 27 claims in about 18 minutes: 27 submitted, 0 failed.' },
+  { id: 'FM31jxPrjFA', to: '/watch/incentive-extractor/', title: 'VidaPay Incentive Extractor: four store reports in about seven minutes', time: '1:01', text: 'One button signs in to each store, sets the dates and exports the report. In this recording four stores were done in about seven minutes: 4 successful, 0 failed.' },
+  { id: 'L9dbwAIElOM', to: '/watch/device-ordering/', title: 'VidaPay Device Ordering: 12 phones for two stores from one list', time: '1:02', text: 'Build the order one time and the app finds each phone, checks stock, fills the cart and submits it. In this recording: two stores and 12 phones from one list.' },
 ];
 
 function Demo() {

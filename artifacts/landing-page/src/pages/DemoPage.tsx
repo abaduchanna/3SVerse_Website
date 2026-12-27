@@ -24,14 +24,14 @@ export default function DemoPage() {
     <PageShell
       kicker="Product demos"
       title="Watch the tools work."
-      metaLine="Recorded from the real apps — no mockups, no marketing polish."
+      metaLine="Recorded from the real apps."
       width="max-w-4xl"
     >
       <p className="mt-5 max-w-2xl text-base leading-7 text-foreground/75">
-        Every demo below is an unedited pass through the actual VidaPay dealer
-        workflows: claims pulled from the portal, filed, and tracked; incentive
-        data landing in a clean Excel sheet. This is the same software the free
-        trial installs — there is nothing to sign up for to watch.
+        Three one-minute videos, one for each tool: what it does and how much
+        time it saves, recorded from the real apps with private store details
+        blurred. This is the same software the free trial installs — there is
+        nothing to sign up for to watch.
       </p>
 
       <div className="mt-10 space-y-10">

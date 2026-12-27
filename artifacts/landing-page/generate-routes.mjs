@@ -100,7 +100,7 @@ const ROUTES = {
   demo: {
     title: "Watch the demos — VidaPay Rebate Filing & Incentive Extractor — 3S Verse",
     description:
-      "Full walkthroughs of the 3S Verse VidaPay dealer tools, recorded from the real apps: file and track rebate claims step by step, and pull incentive data straight from the VidaPay portal into a clean Excel sheet.",
+      "One-minute videos of the 3S Verse VidaPay dealer tools, recorded from the real apps: 27 rebate claims filed in about 18 minutes, four store reports in about seven minutes, and 12 phones ordered from one list.",
     robots: "index,follow",
     canonical: `${SITE}/demo/`,
     shim: "#/demo",
@@ -119,17 +119,17 @@ const ROUTES = {
     jsonld: {
       "@context": "https://schema.org",
       "@type": "VideoObject",
-      name: "VidaPay Rebate Filing — full walkthrough",
+      name: "VidaPay Rebate Filing — 27 claims in about 18 minutes",
       description:
-        "The complete rebate filing flow, step by step: pull claims from the VidaPay portal, file them, and track the money. Recorded from the real app — no mockups, no marketing polish.",
+        "Put your claims in one Excel sheet and press Start Filing. In this recording the app filed 27 claims in about 18 minutes: 27 submitted, 0 failed. Recorded from the real app.",
       thumbnailUrl: [
-        "https://i.ytimg.com/vi/vwU8vkcCQWs/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/vwU8vkcCQWs/hqdefault.jpg",
+        "https://i.ytimg.com/vi/0QHZuXLBk74/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/0QHZuXLBk74/hqdefault.jpg",
       ],
-      uploadDate: "2026-07-28",
-      duration: "PT19M11S",
-      embedUrl: "https://www.youtube.com/embed/vwU8vkcCQWs",
-      contentUrl: "https://www.youtube.com/watch?v=vwU8vkcCQWs",
+      uploadDate: "2026-12-26",
+      duration: "PT1M3S",
+      embedUrl: "https://www.youtube.com/embed/0QHZuXLBk74",
+      contentUrl: "https://www.youtube.com/watch?v=0QHZuXLBk74",
       mainEntityOfPage: `${SITE}/watch/rebate-filing/`,
       isFamilyFriendly: true,
       publisher: {
@@ -150,17 +150,17 @@ const ROUTES = {
     jsonld: {
       "@context": "https://schema.org",
       "@type": "VideoObject",
-      name: "VidaPay Incentive Extractor — portal to Excel",
+      name: "VidaPay Incentive Extractor — four store reports in about seven minutes",
       description:
-        "Incentive data pulled straight from the VidaPay portal into a clean spreadsheet. Recorded from the real app — no mockups, no marketing polish.",
+        "One button signs in to each store, sets the dates and exports the report. In this recording four stores were done in about seven minutes: 4 successful, 0 failed. Recorded from the real app.",
       thumbnailUrl: [
-        "https://i.ytimg.com/vi/Eij45OnT-lw/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/Eij45OnT-lw/hqdefault.jpg",
+        "https://i.ytimg.com/vi/FM31jxPrjFA/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/FM31jxPrjFA/hqdefault.jpg",
       ],
-      uploadDate: "2026-09-01",
-      duration: "PT7M49S",
-      embedUrl: "https://www.youtube.com/embed/Eij45OnT-lw",
-      contentUrl: "https://www.youtube.com/watch?v=Eij45OnT-lw",
+      uploadDate: "2026-12-26",
+      duration: "PT1M1S",
+      embedUrl: "https://www.youtube.com/embed/FM31jxPrjFA",
+      contentUrl: "https://www.youtube.com/watch?v=FM31jxPrjFA",
       mainEntityOfPage: `${SITE}/watch/incentive-extractor/`,
       isFamilyFriendly: true,
       publisher: {
@@ -181,17 +181,17 @@ const ROUTES = {
     jsonld: {
       "@context": "https://schema.org",
       "@type": "VideoObject",
-      name: "VidaPay Device Ordering — Excel to portal, automatically",
+      name: "VidaPay Device Ordering — 12 phones for two stores from one list",
       description:
-        "Handset orders placed automatically for every store, straight from an Excel inventory sheet. Recorded from the real app — no mockups, no marketing polish.",
+        "Build the order one time and the app finds each phone, checks stock, fills the cart and submits it. In this recording: two stores and 12 phones from one list. Recorded from the real app.",
       thumbnailUrl: [
-        "https://i.ytimg.com/vi/OTAQNsOqnuA/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/OTAQNsOqnuA/hqdefault.jpg",
+        "https://i.ytimg.com/vi/L9dbwAIElOM/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/L9dbwAIElOM/hqdefault.jpg",
       ],
-      uploadDate: "2026-11-22",
-      duration: "PT6M9S",
-      embedUrl: "https://www.youtube.com/embed/OTAQNsOqnuA",
-      contentUrl: "https://www.youtube.com/watch?v=OTAQNsOqnuA",
+      uploadDate: "2026-12-26",
+      duration: "PT1M2S",
+      embedUrl: "https://www.youtube.com/embed/L9dbwAIElOM",
+      contentUrl: "https://www.youtube.com/watch?v=L9dbwAIElOM",
       mainEntityOfPage: `${SITE}/watch/device-ordering/`,
       isFamilyFriendly: true,
       publisher: {

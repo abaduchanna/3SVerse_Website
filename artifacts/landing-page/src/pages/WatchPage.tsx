@@ -20,7 +20,7 @@ export default function WatchPage({ slug }: { slug: string }) {
     <PageShell
       kicker="Product demo"
       title={demo.title}
-      metaLine="Recorded from the real app — no mockups, no marketing polish."
+      metaLine="Recorded from the real app, with private store details blurred."
       width="max-w-4xl"
     >
       <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-black">
@@ -35,7 +35,15 @@ export default function WatchPage({ slug }: { slug: string }) {
         </div>
       </div>
       <p className="mt-3 text-sm text-muted-foreground font-medium">
-        Runtime {demo.dur}
+        Runtime {demo.dur}{' · '}
+        <a
+          href={`https://www.youtube.com/watch?v=${demo.fullId}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4"
+        >
+          Longer walkthrough ({demo.fullDur}) on YouTube
+        </a>
       </p>
 
       <p className="mt-4 max-w-2xl text-base leading-7 text-foreground/75">
