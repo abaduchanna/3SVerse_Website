@@ -76,7 +76,7 @@ function Demo() {
       <div className="wrap">
         <header className="sec-head">
           <div><p className="eb">Live proof</p><h2 className="h2" data-split>Watch the tools <span className="hl">drive VidaPay.</span></h2></div>
-          <p className="lead max-w-xl">Raw screen recordings with no script. Portal in, clean Excel out, rebate claims filed in real time.</p>
+          <p className="lead max-w-xl">Three one-minute videos recorded from the real apps: rebates filed, reports pulled and phones ordered.</p>
         </header>
         <div className="grid gap-5 md:grid-cols-3" data-stagger>
           {DEMO_CARDS.map((d) => (
