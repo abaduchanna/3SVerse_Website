@@ -18,7 +18,7 @@
 | **BuzzPoster** | Five local-first Chrome extensions that prepare and schedule your campaign posts on Facebook, Meta Planner, LinkedIn and YouTube | [BuzzPoster](https://github.com/abaduchanna/BuzzPoster) |
 | **DashDownload** | Free and open download accelerator for Windows — multi-segment downloads, pause and resume | [DashDownload](https://github.com/abaduchanna/DashDownload) |
 | **ReelRipper** | Free and open GUI video downloader for X (Twitter) — desktop app + cross-browser extension | [ReelRipper](https://github.com/abaduchanna/ReelRipper) |
-| **BookmarkDownloader** | Download the videos from your browser bookmarks — dedupe, parallel downloads, mp4 up to 720p | [BookmarkDownloader](https://github.com/abaduchanna/BookmarkDownloader) |
+| **BookmarkBandit** | Download the videos from your browser bookmarks — dedupe, parallel downloads, mp4 up to 720p | [BookmarkBandit](https://github.com/abaduchanna/BookmarkBandit) |
 | **GallaPOS** | Offline-first point of sale for shops in Pakistan — sales, inventory, GST invoices, WhatsApp invoices, Drive sync | [GallaPOS](https://github.com/abaduchanna/GallaPOS) |
 | **TagTickler** | Free open-source toolkit for Etsy sellers — keyword research, tag generator, fee and profit calculator | [TagTickler](https://github.com/abaduchanna/TagTickler) |
 | **3SVerse Bridge** | Encrypted operator bridge connecting desktops, browser extension relay, and automation agents | [3SVerse_Bridge](https://github.com/abaduchanna/3SVerse_Bridge) |
